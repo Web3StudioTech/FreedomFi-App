@@ -1,0 +1,2 @@
+# FreedomFi-App
+FREEDOM PLATFORM
