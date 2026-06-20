@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F7F8F6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FreedomOS">
+<title>FreedomOS — Your GPS to Financial Freedom</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root{
+  --bg:#F7F8F6; --surface:#FFFFFF; --surface-2:#F1F3EF; --surface-3:#E7E9E2;
+  --text:#16202E; --text-dim:#5B6573; --text-faint:#8C93A0;
+  --brass:#9C7A2E; --brass-soft:rgba(156,122,46,.10); --brass-line:rgba(156,122,46,.25);
+  --teal:#1E8A78; --teal-soft:rgba(30,138,120,.10);
+  --coral:#C14430; --coral-soft:rgba(193,68,48,.10);
+  --on-brass:#FFFFFF; --surface-blur:rgba(247,248,246,.88);
+  --glow-1:rgba(156,122,46,.05); --glow-2:rgba(30,138,120,.04);
+  --shadow:0 1px 2px rgba(22,32,46,.06),0 1px 1px rgba(22,32,46,.04);
+  --radius-sm:3px; --radius-md:6px;
+  --font-display:'Space Grotesk',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'IBM Plex Mono',monospace;
+}
+html[data-theme="dark"]{
+  --bg:#0B1220; --surface:#131B2E; --surface-2:#182239; --surface-3:#1E2A45;
+  --text:#EDE7DA; --text-dim:#9C9889; --text-faint:#6C6A60;
+  --brass:#C9A24B; --brass-soft:rgba(201,162,75,.16); --brass-line:rgba(201,162,75,.28);
+  --teal:#4FB8A6; --teal-soft:rgba(79,184,166,.14);
+  --coral:#E2654F; --coral-soft:rgba(226,101,79,.14);
+  --on-brass:#0B1220; --surface-blur:rgba(11,18,32,.86);
+  --glow-1:rgba(201,162,75,.08); --glow-2:rgba(79,184,166,.06);
+  --shadow:none;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+  background-image:radial-gradient(ellipse 900px 500px at 15% -10%, var(--glow-1), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 110% 10%, var(--glow-2), transparent 60%);
+  background-attachment:fixed; transition:background-color .2s, color .2s;
+}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;letter-spacing:-.01em;}
+.mono{font-family:var(--font-mono);}
+::selection{background:var(--brass);color:var(--on-brass);}
+button,input,select,textarea{font-family:inherit;color:inherit;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:4px;}
+
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:14px 22px;
+  background:var(--surface-blur);backdrop-filter:blur(10px);border-bottom:1px solid var(--brass-line);
+}
+.brand{display:flex;align-items:baseline;gap:9px;cursor:pointer;}
+.brand .mark{width:26px;height:26px;border:1.5px solid var(--brass);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;}
+.brand .mark::after{content:'';position:absolute;width:2px;height:9px;background:var(--brass);top:1px;left:50%;transform:translateX(-50%);border-radius:1px;}
+.brand-name{font-size:18px;font-weight:700;letter-spacing:.01em;}
+.brand-tag{font-size:10.5px;color:var(--text-dim);letter-spacing:.08em;text-transform:uppercase;display:none;}
+@media(min-width:900px){.brand-tag{display:inline;}}
+.navtabs{display:flex;gap:2px;margin-left:6px;overflow-x:auto;flex:1;scrollbar-width:none;}
+.navtabs::-webkit-scrollbar{display:none;}
+.navtab{white-space:nowrap;background:transparent;border:none;color:var(--text-dim);font-size:12.5px;font-weight:600;padding:9px 12px;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.01em;transition:.15s;}
+.navtab:hover{color:var(--text);background:var(--surface-2);}
+.navtab.active{color:var(--on-brass);background:var(--brass);}
+.topbar-right{display:flex;align-items:center;gap:8px;flex:none;}
+.levelchip{display:flex;align-items:center;gap:7px;padding:6px 11px;background:var(--surface-2);border:1px solid var(--brass-line);border-radius:30px;font-size:11px;font-weight:600;color:var(--brass);white-space:nowrap;}
+.levelchip .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);}
+select.langsel{background:var(--surface-2);border:1px solid var(--brass-line);color:var(--text);font-size:12px;padding:6px 8px;border-radius:var(--radius-sm);cursor:pointer;}
+.theme-toggle-btn{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--brass-line);background:var(--surface-2);
+  color:var(--text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;
+}
+.theme-toggle-btn:hover{border-color:var(--brass);}
+
+main{max-width:1180px;margin:0 auto;padding:26px 20px 70px;}
+.view{display:none;}
+.view.active{display:block;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.view-head{margin-bottom:22px;}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:6px;}
+.view-title{font-size:25px;font-weight:700;}
+.view-sub{color:var(--text-dim);font-size:13.5px;margin-top:5px;max-width:640px;}
+
+.grid{display:grid;gap:16px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+.card{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--brass-line);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow);}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-dim);}
+
+.dial-card{background:linear-gradient(160deg,var(--surface),var(--surface-2) 60%,var(--surface-3));border:1px solid var(--brass-line);border-radius:var(--radius-md);padding:30px 24px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.dial-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 500px 300px at 50% -10%,var(--glow-1),transparent 70%);pointer-events:none;}
+.dial-wrap{position:relative;width:260px;height:190px;}
+.dial-svg{width:100%;height:100%;overflow:visible;}
+.dial-center{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);text-align:center;}
+.dial-pct{font-family:var(--font-mono);font-size:42px;font-weight:600;color:var(--text);line-height:1;}
+.dial-pct-label{font-size:10.5px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+.dial-goal{font-size:12.5px;color:var(--text-dim);margin-top:14px;}
+.dial-goal b{color:var(--brass);font-family:var(--font-mono);font-weight:600;}
+.eta-chip{margin-top:16px;display:inline-flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--brass-line);border-radius:30px;padding:9px 18px;}
+.eta-label{font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;}
+.eta-date{font-family:var(--font-mono);font-size:15px;font-weight:600;color:var(--teal);}
+
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;}
+@media(max-width:760px){.statgrid{grid-template-columns:repeat(2,1fr);}}
+.stat{background:var(--surface-2);border:1px solid var(--brass-line);border-radius:var(--radius-md);padding:14px 16px;}
+.stat-label{font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.stat-val{font-family:var(--font-mono);font-size:19px;font-weight:600;color:var(--text);}
+.stat-val.pos{color:var(--teal);} .stat-val.neg{color:var(--coral);}
+.stat-sub{font-size:10.5px;color:var(--text-faint);margin-top:3px;}
+
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.formrow.single{grid-template-columns:1fr;}
+.formrow.tri{grid-template-columns:1fr 1fr 1fr;}
+@media(max-width:600px){.formrow,.formrow.tri{grid-template-columns:1fr;}}
+.field label{display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:6px;font-weight:600;letter-spacing:.02em;}
+.field input,.field select,.field textarea{width:100%;background:var(--surface-3);border:1px solid var(--brass-line);color:var(--text);border-radius:var(--radius-sm);padding:10px 12px;font-size:13.5px;outline:none;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brass);}
+.field .hint{font-size:10.5px;color:var(--text-faint);margin-top:5px;}
+
+.btn{display:inline-flex;align-items:center;gap:7px;justify-content:center;border:1px solid var(--brass-line);background:var(--surface-2);color:var(--text);padding:10px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:.15s;}
+.btn:hover{border-color:var(--brass);background:var(--surface-3);}
+.btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+.btn-primary{background:var(--brass);border-color:var(--brass);color:var(--on-brass);}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-dim);padding:8px 10px;}
+.btn-ghost:hover{color:var(--coral);background:transparent;border-color:transparent;}
+.btn-sm{padding:7px 12px;font-size:12px;}
+.btn-block{width:100%;}
+.btn[disabled]{opacity:.45;cursor:not-allowed;}
+
+.list-table{width:100%;border-collapse:collapse;}
+.list-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-dim);padding:0 10px 10px;font-weight:600;border-bottom:1px solid var(--brass-line);}
+.list-table td{padding:11px 10px;border-bottom:1px solid var(--brass-line);font-size:13px;}
+.list-table tr:last-child td{border-bottom:none;}
+.cat-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal);}
+.cat-tag.debt{background:var(--coral-soft);color:var(--coral);}
+.cat-tag.alt{background:var(--brass-soft);color:var(--brass);}
+.row-amt{font-family:var(--font-mono);font-weight:600;text-align:right;}
+.empty-row{text-align:center;color:var(--text-faint);padding:26px 10px;font-size:13px;}
+
+.subtabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--brass-line);flex-wrap:wrap;}
+.subtab{background:none;border:none;color:var(--text-dim);font-size:13px;font-weight:600;padding:10px 4px;margin-right:18px;cursor:pointer;border-bottom:2px solid transparent;}
+.subtab.active{color:var(--brass);border-color:var(--brass);}
+.subview{display:none;}
+.subview.active{display:block;}
+
+.fire-card{background:var(--surface-2);border:1px solid var(--brass-line);border-radius:var(--radius-md);padding:16px;text-align:left;}
+.fire-card .fc-label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.fire-card .fc-val{font-family:var(--font-mono);font-size:21px;font-weight:600;color:var(--brass);}
+.fire-card .fc-note{font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.4;}
+.fire-card.lean .fc-val{color:var(--teal);}
+.fire-card.fat .fc-val{color:var(--coral);}
+
+.explainer-box{background:var(--bg);border:1px solid var(--brass-line);border-radius:var(--radius-md);padding:18px;margin-top:18px;}
+.formula{font-family:var(--font-mono);font-size:17px;color:var(--brass);text-align:center;padding:10px 0 16px;letter-spacing:.02em;}
+.formula sup{font-size:11px;}
+
+.insight-card{background:var(--surface);border-left:3px solid var(--brass);border-radius:var(--radius-md);padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow);}
+.insight-card.warn{border-color:var(--coral);}
+.insight-card.good{border-color:var(--teal);}
+.insight-title{font-size:13.5px;font-weight:700;margin-bottom:6px;}
+.insight-body{font-size:13px;color:var(--text-dim);line-height:1.55;}
+.insight-impact{display:inline-block;margin-top:9px;font-family:var(--font-mono);font-size:11.5px;background:var(--brass-soft);color:var(--brass);padding:4px 10px;border-radius:20px;font-weight:600;}
+
+.onb-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px 16px;position:relative;}
+.onb-theme-toggle{position:fixed;top:18px;right:18px;}
+.onb-card{max-width:660px;width:100%;background:linear-gradient(165deg,var(--surface),var(--surface-2));border:1px solid var(--brass-line);border-radius:10px;padding:36px 32px;box-shadow:var(--shadow);}
+.onb-head{text-align:center;margin-bottom:26px;}
+.onb-mark{width:46px;height:46px;border:2px solid var(--brass);border-radius:50%;margin:0 auto 14px;position:relative;}
+.onb-mark::after{content:'';position:absolute;width:3px;height:16px;background:var(--brass);top:3px;left:50%;transform:translateX(-50%);border-radius:2px;}
+.onb-title{font-size:24px;font-weight:700;}
+.onb-sub{color:var(--text-dim);font-size:13.5px;margin-top:8px;}
+.onb-section-label{font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin:22px 0 12px;}
+.onb-section-label:first-of-type{margin-top:4px;}
+
+.section-divider{height:1px;background:var(--brass-line);margin:26px 0;}
+.flexbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.muted{color:var(--text-dim);}
+.tiny{font-size:11px;}
+.chart-wrap{position:relative;height:230px;margin-top:6px;}
+.upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.file-btn{position:relative;overflow:hidden;}
+.file-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.csv-review{margin-top:16px;border:1px dashed var(--brass-line);border-radius:var(--radius-md);padding:14px;}
+.badge-level{display:inline-flex;align-items:center;gap:8px;background:var(--brass-soft);color:var(--brass);padding:7px 14px;border-radius:30px;font-size:12px;font-weight:700;}
+footer{text-align:center;color:var(--text-faint);font-size:11px;padding:24px;letter-spacing:.03em;}
+
+.bench-row{margin-bottom:16px;}
+.bench-row:last-child{margin-bottom:0;}
+.bench-row-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.bench-row-label{font-size:12.5px;font-weight:600;color:var(--text);}
+.bench-row-target{font-size:11.5px;color:var(--text-faint);font-family:var(--font-mono);}
+.bench-track{height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden;}
+.bench-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--brass));transition:width .4s ease;}
+.bench-pct{font-size:11px;color:var(--text-faint);margin-top:4px;font-family:var(--font-mono);}
+
+.settings-section{margin-bottom:26px;}
+.settings-section-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.settings-section-sub{font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.5;}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;}
+.status-pill.connected{background:var(--teal-soft);color:var(--teal);}
+.status-pill.disconnected{background:var(--surface-3);color:var(--text-faint);}
+.status-pill.error{background:var(--coral-soft);color:var(--coral);}
+.settings-row-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+.pnl-table td{padding:8px 4px;font-size:13px;border-bottom:1px solid var(--brass-line);}
+.pnl-table tr.pnl-total td{font-weight:700;border-top:1px solid var(--brass-line);border-bottom:none;padding-top:10px;}
+.pnl-table tr.pnl-net td{font-weight:700;color:var(--teal);font-size:15px;padding-top:14px;}
+.pnl-table .pnl-amt{text-align:right;font-family:var(--font-mono);}
+.pnl-section-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);font-weight:700;padding-top:14px !important;}
+
+.calc-hero{background:var(--surface-2);border:1px solid var(--brass-line);border-radius:var(--radius-md);padding:22px;text-align:center;margin:18px 0;}
+.calc-hero-label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.calc-hero-val{font-family:var(--font-mono);font-size:32px;font-weight:600;color:var(--brass);}
+.calc-hero-sub{font-size:12px;color:var(--text-faint);margin-top:6px;}
+.calc-disclaimer{font-size:11px;color:var(--text-faint);margin-top:22px;padding-top:14px;border-top:1px solid var(--brass-line);line-height:1.5;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--brass);color:var(--on-brass);padding:11px 22px;border-radius:30px;font-size:13px;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.18);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+@media(max-width:600px){.dial-wrap{width:230px;height:170px;}.dial-pct{font-size:36px;}}
+</style>
+</head>
+<body>
+
+<div id="onboarding" class="onb-wrap">
+  <button class="theme-toggle-btn onb-theme-toggle" id="theme-toggle-onb" title="Toggle theme">🌙</button>
+  <div class="onb-card">
+    <div class="onb-head">
+      <div class="onb-mark"></div>
+      <div class="onb-title">FreedomOS</div>
+      <div class="onb-sub">Your GPS to Financial Freedom. Two minutes to set your course.</div>
+    </div>
+    <form id="onb-form">
+      <div class="onb-section-label">About you</div>
+      <div class="formrow">
+        <div class="field"><label>Name</label><input type="text" id="onb-name" required placeholder="e.g. Aiman"></div>
+        <div class="field"><label>I am a...</label>
+          <select id="onb-segment">
+            <option value="salaried">Salaried Professional</option>
+            <option value="self_employed">Self-Employed Professional</option>
+            <option value="startup_founder">Startup Entrepreneur</option>
+            <option value="micro_business">Micro Business Owner</option>
+            <option value="financial_planner">Financial Planner</option>
+            <option value="insurance_agent">Insurance Agent</option>
+            <option value="banker">Banker</option>
+            <option value="retail_investor">Retail Investor</option>
+          </select>
+        </div>
+      </div>
+      <div class="formrow">
+        <div class="field"><label>Current age</label><input type="number" id="onb-age" value="30" min="16" max="80" required></div>
+        <div class="field"><label>Target retirement age</label><input type="number" id="onb-retage" value="60" min="30" max="90" required></div>
+      </div>
+
+      <div class="onb-section-label">Your freedom target</div>
+      <div class="formrow">
+        <div class="field"><label>Financial Freedom Goal (RM)</label><input type="number" id="onb-goal" value="3000000" min="0" required></div>
+        <div class="field"><label>Expected annual investment return (%)</label><input type="number" id="onb-return" value="6" step="0.1" required></div>
+      </div>
+      <div class="formrow">
+        <div class="field"><label>Monthly expenses (RM)</label><input type="number" id="onb-expenses" value="6000" min="0" required></div>
+        <div class="field"><label>Monthly savings / investment amount (RM)</label><input type="number" id="onb-savings" value="2000" min="0" required>
+          <div class="hint">What you actually put toward assets each month — this drives your Freedom Date.</div>
+        </div>
+      </div>
+
+      <div class="onb-section-label">Quick net worth snapshot (refine later in Net Worth tab)</div>
+      <div class="formrow tri">
+        <div class="field"><label>Cash, Savings & FD (RM)</label><input type="number" id="onb-cash" value="0" min="0"></div>
+        <div class="field"><label>EPF / KWSP (RM)</label><input type="number" id="onb-epf" value="0" min="0"></div>
+        <div class="field"><label>Stocks / Unit Trust / Bonds (RM)</label><input type="number" id="onb-invest" value="0" min="0"></div>
+      </div>
+      <div class="formrow tri">
+        <div class="field"><label>Property Value (RM)</label><input type="number" id="onb-property" value="0" min="0"></div>
+        <div class="field"><label>Other Assets (RM)</label><input type="number" id="onb-other" value="0" min="0"></div>
+        <div class="field"><label>Total Debts (RM)</label><input type="number" id="onb-debt" value="0" min="0"></div>
+      </div>
+      <div class="formrow single">
+        <div class="field"><label>Preferred language</label>
+          <select id="onb-lang"><option value="en">English</option><option value="ms">Bahasa Malaysia</option><option value="zh">简体中文</option></select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:18px;padding:13px;">Plot My Course →</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+<header class="topbar">
+  <div class="brand" data-nav="dashboard">
+    <span class="mark"></span>
+    <span class="brand-name">FreedomOS</span>
+    <span class="brand-tag">GPS to Financial Freedom</span>
+  </div>
+  <nav class="navtabs">
+    <button class="navtab" data-nav="dashboard" data-i18n="nav.dashboard">Dashboard</button>
+    <button class="navtab" data-nav="networth" data-i18n="nav.networth">Net Worth</button>
+    <button class="navtab" data-nav="pnl" data-i18n="nav.pnl">P&amp;L</button>
+    <button class="navtab" data-nav="calculators" data-i18n="nav.calculators">Calculators</button>
+    <button class="navtab" data-nav="fire" data-i18n="nav.fire">FIRE</button>
+    <button class="navtab" data-nav="coach" data-i18n="nav.coach">AI Coach</button>
+    <button class="navtab" data-nav="settings" data-i18n="nav.settings">Settings</button>
+  </nav>
+  <div class="topbar-right">
+    <span class="levelchip" id="level-chip"><span class="dot"></span><span id="level-label">—</span></span>
+    <button class="theme-toggle-btn" id="theme-toggle-app" title="Toggle theme">🌙</button>
+    <select class="langsel" id="lang-switch">
+      <option value="en">EN</option><option value="ms">BM</option><option value="zh">中文</option>
+    </select>
+  </div>
+</header>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="view-dashboard">
+    <div class="view-head">
+      <div class="eyebrow" data-i18n="dash.eyebrow">Mission Control</div>
+      <h1 class="view-title"><span id="dash-greeting">Welcome back</span></h1>
+      <div class="view-sub" data-i18n="dash.sub">One number tells you everything: how far you've come, and when you arrive.</div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:380px 1fr;gap:18px;align-items:stretch;">
+      <div class="dial-card">
+        <div class="dial-wrap">
+          <svg class="dial-svg" id="dial-svg" viewBox="0 0 260 190"></svg>
+          <div class="dial-center">
+            <div class="dial-pct mono" id="dial-pct">0%</div>
+            <div class="dial-pct-label" data-i18n="dash.toFreedom">to freedom</div>
+          </div>
+        </div>
+        <div class="dial-goal"><span data-i18n="dash.goalLabel">Net Worth</span> <b id="dial-nw">RM 0</b> <span data-i18n="dash.of">of</span> <b id="dial-goal">RM 0</b></div>
+        <div class="eta-chip">
+          <span class="eta-label" data-i18n="dash.eta">Est. Freedom Date</span>
+          <span class="eta-date" id="dial-eta">—</span>
+        </div>
+        <div style="margin-top:14px;" id="dash-level-badge"></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;">
+        <div class="card-head">
+          <span class="card-title" data-i18n="dash.healthScore">Financial Health Score</span>
+          <span class="mono" id="health-score-num" style="font-size:22px;font-weight:600;color:var(--brass);">0/100</span>
+        </div>
+        <div class="statgrid" style="margin-top:0;flex:1;">
+          <div class="stat"><div class="stat-label" data-i18n="dash.savingsRate">Savings Rate</div><div class="stat-val" id="m-savingsrate">—</div></div>
+          <div class="stat"><div class="stat-label" data-i18n="dash.debtRatio">Debt Ratio</div><div class="stat-val" id="m-debtratio">—</div></div>
+          <div class="stat"><div class="stat-label" data-i18n="dash.emergencyFund">Emergency Fund</div><div class="stat-val" id="m-emergency">—</div></div>
+          <div class="stat"><div class="stat-label" data-i18n="dash.cagr">Net Worth CAGR</div><div class="stat-val" id="m-cagr">—</div></div>
+        </div>
+        <div class="section-divider"></div>
+        <div class="flexbar">
+          <div class="card-title" style="margin:0;" data-i18n="dash.growth">Net Worth Growth</div>
+          <button class="btn btn-sm" data-nav="networth" data-i18n="dash.logSnapshot">+ Log Snapshot</button>
+        </div>
+        <div class="chart-wrap" style="height:180px;"><canvas id="chart-dash-networth"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="card">
+      <div class="flexbar">
+        <span class="card-title" data-i18n="dash.weeklyReport">Weekly Wealth Report</span>
+        <button class="btn btn-sm btn-primary" id="btn-weekly-report" data-i18n="dash.generate">Generate</button>
+      </div>
+      <div id="weekly-report-out" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- NET WORTH -->
+  <section class="view" id="view-networth">
+    <div class="view-head">
+      <div class="eyebrow" data-i18n="nw.eyebrow">Net Worth Tracker</div>
+      <h1 class="view-title" data-i18n="nw.title">Everything you own, everything you owe</h1>
+      <div class="view-sub" data-i18n="nw.sub">Log a snapshot regularly — your Freedom Date gets sharper with every entry.</div>
+    </div>
+
+    <div class="flexbar" style="margin-bottom:16px;">
+      <div class="statgrid" style="grid-template-columns:repeat(3,1fr);flex:1;margin-top:0;">
+        <div class="stat"><div class="stat-label" data-i18n="nw.totalAssets">Total Assets</div><div class="stat-val pos mono" id="nw-total-assets">RM 0</div></div>
+        <div class="stat"><div class="stat-label" data-i18n="nw.totalDebts">Total Debts</div><div class="stat-val neg mono" id="nw-total-debts">RM 0</div></div>
+        <div class="stat"><div class="stat-label" data-i18n="nw.netWorth">Net Worth</div><div class="stat-val mono" id="nw-net-worth" style="color:var(--brass);">RM 0</div></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:18px;">
+      <div class="card"><div class="card-title" style="margin-bottom:10px;" data-i18n="nw.allocation">Asset Allocation</div><div class="chart-wrap"><canvas id="chart-allocation"></canvas></div></div>
+      <div class="card"><div class="card-title" style="margin-bottom:10px;" data-i18n="nw.growthChart">Net Worth Over Time</div><div class="chart-wrap"><canvas id="chart-networth-full"></canvas></div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-title" style="margin-bottom:4px;" data-i18n="nw.epfBenchmarkTitle">Malaysia Retirement Benchmark — EPF RIA Framework</div>
+      <div class="tiny muted" style="margin-bottom:16px;" data-i18n="nw.epfBenchmarkSub">Your EPF/KWSP balance against the three official savings tiers (effective Jan 2026).</div>
+      <div id="epf-benchmark-rows"></div>
+      <div class="calc-disclaimer" style="margin-top:14px;padding-top:12px;" data-i18n="nw.epfBenchmarkSource">Source: EPF Retirement Income Adequacy (RIA) Framework, based on Belanjawanku 2024/2025 (RM2,690/month adequate retirement income for a single individual). Basic Savings benchmark phases in from RM290,000 (2026) to RM390,000 (2028).</div>
+    </div>
+
+    <div class="flexbar" style="margin-bottom:10px;">
+      <div></div>
+      <button class="btn btn-primary btn-sm" id="btn-log-snapshot" data-i18n="nw.logSnapshot">+ Log Today's Snapshot</button>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab active" data-sub="assets" data-i18n="nw.assets">Assets</button>
+      <button class="subtab" data-sub="debts" data-i18n="nw.debts">Debts</button>
+    </div>
+
+    <div class="subview active" id="sub-assets">
+      <div class="card" style="margin-bottom:16px;">
+        <form id="form-asset" class="formrow tri" style="margin-bottom:0;align-items:end;">
+          <div class="field"><label data-i18n="nw.category">Category</label><select id="asset-cat"></select></div>
+          <div class="field"><label data-i18n="nw.name">Name</label><input type="text" id="asset-name" placeholder="e.g. Maybank Savings" required></div>
+          <div class="field"><label data-i18n="nw.amount">Amount (RM)</label><input type="number" id="asset-amount" min="0" required></div>
+          <button type="submit" class="btn btn-primary" style="grid-column:1/-1;" data-i18n="nw.addAsset">+ Add Asset</button>
+        </form>
+      </div>
+      <div class="card"><table class="list-table"><thead><tr><th data-i18n="nw.category">Category</th><th data-i18n="nw.name">Name</th><th style="text-align:right;" data-i18n="nw.amount">Amount</th><th></th></tr></thead><tbody id="asset-list"></tbody></table></div>
+    </div>
+
+    <div class="subview" id="sub-debts">
+      <div class="card" style="margin-bottom:16px;">
+        <form id="form-debt" class="formrow tri" style="margin-bottom:0;align-items:end;">
+          <div class="field"><label data-i18n="nw.category">Category</label><select id="debt-cat"></select></div>
+          <div class="field"><label data-i18n="nw.name">Name</label><input type="text" id="debt-name" placeholder="e.g. Home Loan - Maybank" required></div>
+          <div class="field"><label data-i18n="nw.amount">Amount (RM)</label><input type="number" id="debt-amount" min="0" required></div>
+          <button type="submit" class="btn btn-primary" style="grid-column:1/-1;" data-i18n="nw.addDebt">+ Add Debt</button>
+        </form>
+      </div>
+      <div class="card"><table class="list-table"><thead><tr><th data-i18n="nw.category">Category</th><th data-i18n="nw.name">Name</th><th style="text-align:right;" data-i18n="nw.amount">Amount</th><th></th></tr></thead><tbody id="debt-list"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- PERSONAL P&L -->
+  <section class="view" id="view-pnl">
+    <div class="view-head">
+      <div class="eyebrow" data-i18n="pnl.eyebrow">Personal P&amp;L</div>
+      <h1 class="view-title" data-i18n="pnl.title">What comes in, what goes out</h1>
+      <div class="view-sub" data-i18n="pnl.sub">Your personal income statement — log income here, expenses are managed in AI Coach.</div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <form id="form-income" class="formrow tri" style="margin-bottom:0;align-items:end;">
+        <div class="field"><label data-i18n="pnl.date">Date</label><input type="date" id="inc-date" required></div>
+        <div class="field"><label data-i18n="pnl.category">Source</label><select id="inc-cat"></select></div>
+        <div class="field"><label data-i18n="pnl.amount">Amount (RM)</label><input type="number" id="inc-amount" min="0" required></div>
+        <div class="field" style="grid-column:1/-1;"><label data-i18n="pnl.note">Note (optional)</label><input type="text" id="inc-note" placeholder="e.g. Monthly salary"></div>
+        <button type="submit" class="btn btn-primary" style="grid-column:1/-1;" data-i18n="pnl.addIncome">+ Add Income</button>
+      </form>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="flexbar" style="margin-bottom:10px;">
+        <span class="card-title" data-i18n="pnl.statement">Income Statement</span>
+        <select class="langsel" id="pnl-month" style="min-width:170px;"></select>
+      </div>
+      <table class="pnl-table" id="pnl-statement-table"></table>
+      <div class="flexbar" style="margin-top:16px;">
+        <span class="tiny muted" data-i18n="pnl.syncHint">Use these figures to refine your Freedom Date and Health Score.</span>
+        <button class="btn btn-sm btn-primary" id="btn-sync-pnl" data-i18n="pnl.sync">Sync to Profile</button>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:18px;">
+      <div class="card"><div class="card-title" style="margin-bottom:10px;" data-i18n="pnl.trend">Income vs Expense (6 months)</div><div class="chart-wrap"><canvas id="chart-pnl-trend"></canvas></div></div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;" data-i18n="pnl.recentIncome">Recent Income</div>
+        <table class="list-table"><tbody id="income-list"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATORS -->
+  <section class="view" id="view-calculators">
+    <div class="view-head">
+      <div class="eyebrow" data-i18n="calc.eyebrow">Financial Calculators</div>
+      <h1 class="view-title" data-i18n="calc.title">Plan every move before you make it</h1>
+      <div class="view-sub" data-i18n="calc.sub">Loans, budgets, savings goals, and coverage — all tuned to your Freedom Date.</div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab active" data-sub="calc-loan" data-i18n="calc.tabLoan">Loan Calculator</button>
+      <button class="subtab" data-sub="calc-living" data-i18n="calc.tabLiving">Living Expenses</button>
+      <button class="subtab" data-sub="calc-goal" data-i18n="calc.tabGoal">Goal Savings</button>
+      <button class="subtab" data-sub="calc-insurance" data-i18n="calc.tabInsurance">Insurance Coverage</button>
+    </div>
+
+    <!-- LOAN -->
+    <div class="subview active" id="sub-calc-loan">
+      <div class="card">
+        <div class="formrow tri">
+          <div class="field"><label data-i18n="calc.loanType">Loan type</label>
+            <select id="loan-type">
+              <option value="mortgage">Home Loan</option><option value="car">Car Loan</option>
+              <option value="personal">Personal Loan</option><option value="business">Business Loan</option>
+            </select>
+          </div>
+          <div class="field"><label data-i18n="calc.loanAmount">Loan amount (RM)</label><input type="number" id="loan-amount" value="400000" min="0"></div>
+          <div class="field"><label data-i18n="calc.loanRate">Annual interest rate (%)</label><input type="number" id="loan-rate" value="4.2" step="0.05" min="0"></div>
+        </div>
+        <div class="formrow single">
+          <div class="field"><label data-i18n="calc.loanTenure">Tenure (years)</label><input type="number" id="loan-tenure" value="30" min="1" max="40"></div>
+        </div>
+        <div class="calc-hero">
+          <div class="calc-hero-label" data-i18n="calc.monthlyInstallment">Monthly Installment</div>
+          <div class="calc-hero-val mono" id="loan-monthly">RM 0</div>
+        </div>
+        <div class="statgrid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="stat"><div class="stat-label" data-i18n="calc.totalPayment">Total Payment</div><div class="stat-val mono" id="loan-total">RM 0</div></div>
+          <div class="stat"><div class="stat-label" data-i18n="calc.totalInterest">Total Interest</div><div class="stat-val mono neg" id="loan-interest">RM 0</div></div>
+        </div>
+        <div class="chart-wrap" style="margin-top:16px;"><canvas id="chart-loan-amort"></canvas></div>
+        <div class="flexbar" style="margin-top:14px;">
+          <span class="tiny muted" data-i18n="calc.loanHint">Add this loan straight to your Net Worth tracker as a debt.</span>
+          <button class="btn btn-sm btn-primary" id="btn-loan-add-debt" data-i18n="calc.addAsDebt">+ Add as Debt</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVING EXPENSES -->
+    <div class="subview" id="sub-calc-living">
+      <div class="card">
+        <div class="field" style="max-width:320px;margin-bottom:18px;"><label data-i18n="calc.monthlyIncome">Monthly income (optional, RM)</label><input type="number" id="living-income" min="0" placeholder="0"></div>
+        <div id="living-rows"></div>
+        <div class="calc-hero">
+          <div class="calc-hero-label" data-i18n="calc.totalLiving">Total Monthly Living Expenses</div>
+          <div class="calc-hero-val mono" id="living-total">RM 0</div>
+        </div>
+        <div id="living-503020" style="display:none;">
+          <div class="card-title" style="margin-bottom:10px;" data-i18n="calc.budgetSplit">50/30/20 Guideline Check</div>
+          <div class="statgrid" style="grid-template-columns:repeat(3,1fr);margin-top:0;">
+            <div class="stat"><div class="stat-label" data-i18n="calc.needs">Needs (target ≤50%)</div><div class="stat-val mono" id="living-needs-pct">—</div></div>
+            <div class="stat"><div class="stat-label" data-i18n="calc.wants">Wants (target ≤30%)</div><div class="stat-val mono" id="living-wants-pct">—</div></div>
+            <div class="stat"><div class="stat-label" data-i18n="calc.leftover">Leftover for Savings</div><div class="stat-val mono" id="living-savings-pct">—</div></div>
+          </div>
+        </div>
+        <div class="flexbar" style="margin-top:16px;">
+          <span class="tiny muted" data-i18n="calc.livingHint">This becomes your Monthly Expenses figure used across the app.</span>
+          <button class="btn btn-sm btn-primary" id="btn-living-sync" data-i18n="calc.useAsExpenses">Use as My Monthly Expenses</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOAL SAVINGS -->
+    <div class="subview" id="sub-calc-goal">
+      <div class="card">
+        <div class="formrow">
+          <div class="field"><label data-i18n="calc.goalName">Goal name</label><input type="text" id="goal-name" placeholder="e.g. House Down Payment"></div>
+          <div class="field"><label data-i18n="calc.goalTarget">Target amount (RM)</label><input type="number" id="goal-target" value="100000" min="0"></div>
+        </div>
+        <div class="formrow tri">
+          <div class="field"><label data-i18n="calc.goalCurrent">Current savings (RM)</label><input type="number" id="goal-current" value="10000" min="0"></div>
+          <div class="field"><label data-i18n="calc.goalReturn">Expected return (%/yr)</label><input type="number" id="goal-return" value="5" step="0.1" min="0"></div>
+          <div class="field"><label data-i18n="calc.goalMode">Solve for</label>
+            <select id="goal-mode"><option value="years" data-i18n="calc.goalModeYears">Years to reach (given monthly amount)</option><option value="monthly" data-i18n="calc.goalModeMonthly">Required monthly (given target years)</option></select>
+          </div>
+        </div>
+        <div class="formrow single" id="goal-input-monthly-wrap">
+          <div class="field"><label data-i18n="calc.goalMonthly">Monthly contribution (RM)</label><input type="number" id="goal-monthly" value="1000" min="0"></div>
+        </div>
+        <div class="formrow single" id="goal-input-years-wrap" style="display:none;">
+          <div class="field"><label data-i18n="calc.goalYears">Target years</label><input type="number" id="goal-years" value="5" min="1" max="50"></div>
+        </div>
+        <div class="calc-hero">
+          <div class="calc-hero-label" id="goal-result-label" data-i18n="calc.timeToGoal">Time to Reach Goal</div>
+          <div class="calc-hero-val mono" id="goal-result-val">—</div>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-goal"></canvas></div>
+      </div>
+    </div>
+
+    <!-- INSURANCE -->
+    <div class="subview" id="sub-calc-insurance">
+      <div class="card">
+        <div class="formrow tri">
+          <div class="field"><label data-i18n="calc.annualIncome">Annual income (RM)</label><input type="number" id="ins-income" value="60000" min="0"></div>
+          <div class="field"><label data-i18n="calc.coverMultiplier">Coverage multiplier (× income)</label><input type="number" id="ins-multiplier" value="10" min="1" max="20"></div>
+          <div class="field"><label data-i18n="calc.existingDebts">Outstanding debts (RM)</label><input type="number" id="ins-debts" value="0" min="0"></div>
+        </div>
+        <div class="formrow">
+          <div class="field"><label data-i18n="calc.educationCost">Future education costs (RM)</label><input type="number" id="ins-education" value="0" min="0"></div>
+          <div class="field"><label data-i18n="calc.existingCover">Existing life coverage (RM)</label><input type="number" id="ins-existing" value="0" min="0"></div>
+        </div>
+        <div class="calc-hero">
+          <div class="calc-hero-label" data-i18n="calc.recommendedCover">Recommended Additional Coverage</div>
+          <div class="calc-hero-val mono" id="ins-result">RM 0</div>
+          <div class="calc-hero-sub" id="ins-result-sub"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-disclaimer" data-i18n="calc.disclaimer">These calculators provide general estimates for planning purposes only and are not financial, tax, legal, or insurance advice. Consult a licensed professional for personalized recommendations.</div>
+  </section>
+
+  <!-- FIRE CALCULATOR -->
+  <section class="view" id="view-fire">
+    <div class="view-head">
+      <div class="eyebrow" data-i18n="fire.eyebrow">Financial Independence Calculator</div>
+      <h1 class="view-title" data-i18n="fire.title">Find your number</h1>
+      <div class="view-sub" data-i18n="fire.sub">Three flavours of FIRE, plus your live Freedom Date based on actual progress.</div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="formrow tri">
+        <div class="field"><label data-i18n="fire.monthlyExpenses">Monthly expenses (RM)</label><input type="number" id="fire-expenses" min="0"></div>
+        <div class="field"><label data-i18n="fire.lifestyleMult">Desired lifestyle multiplier (Fat FIRE)</label><input type="number" id="fire-lifestyle" min="1" step="0.1" value="1.5"></div>
+        <div class="field"><label data-i18n="fire.swr">Safe withdrawal rate (%)</label><input type="number" id="fire-swr" min="1" max="10" step="0.1" value="4"></div>
+      </div>
+      <div class="formrow tri">
+        <div class="field"><label data-i18n="fire.inflation">Inflation (%/yr)</label><input type="number" id="fire-inflation" min="0" step="0.1" value="3"></div>
+        <div class="field"><label data-i18n="fire.returnRate">Investment return (%/yr)</label><input type="number" id="fire-return" min="0" step="0.1"></div>
+        <div class="field"><label data-i18n="fire.age">Current age</label><input type="number" id="fire-age" min="16" max="80"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-4" id="fire-output-grid"></div>
+
+    <div class="explainer-box">
+      <div class="card-title" style="margin-bottom:4px;" data-i18n="fire.explainerTitle">How compounding gets you there</div>
+      <div class="formula" id="fire-formula-display">FV = PV × (1 + r)<sup>n</sup></div>
+      <div class="formrow tri" style="margin-bottom:6px;">
+        <div class="field"><label data-i18n="fire.pv">PV — starting amount (RM)</label><input type="number" id="exp-pv" value="1000" min="0"></div>
+        <div class="field"><label data-i18n="fire.r">r — annual rate (%)</label><input type="number" id="exp-r" value="6" step="0.1"></div>
+        <div class="field"><label data-i18n="fire.n">n — years</label><input type="number" id="exp-n" value="20" min="0" max="60"></div>
+      </div>
+      <div style="text-align:center;font-family:var(--font-mono);font-size:14px;color:var(--text-dim);margin-bottom:14px;">
+        <span data-i18n="fire.result">Result</span>: <span id="exp-result" style="color:var(--teal);font-weight:600;">—</span>
+      </div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="chart-compound"></canvas></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="card-title" style="margin-bottom:10px;" data-i18n="fire.whatif">What-If: Freedom Date Simulator</div>
+      <div class="formrow">
+        <div class="field"><label data-i18n="fire.extraSavings">Add extra monthly savings (RM)</label>
+          <input type="range" id="whatif-extra" min="0" max="5000" step="50" value="0" style="width:100%;">
+          <div class="hint mono" id="whatif-extra-val">RM 0</div>
+        </div>
+        <div class="field"><label data-i18n="fire.newEta">New Freedom Date</label>
+          <div class="mono" id="whatif-eta" style="font-size:18px;font-weight:600;color:var(--teal);padding-top:8px;">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI WEALTH COACH -->
+  <section class="view" id="view-coach">
+    <div class="view-head">
+      <div class="eyebrow" data-i18n="coach.eyebrow">AI Wealth Coach</div>
+      <h1 class="view-title" data-i18n="coach.title">Turn spending into freedom, faster</h1>
+      <div class="view-sub" data-i18n="coach.sub">Log expenses, then let the Coach show you exactly which moves shift your Freedom Date.</div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="flexbar" style="margin-bottom:14px;">
+        <span class="card-title" data-i18n="coach.logExpense">Log Expenses</span>
+        <div class="upload-row">
+          <span class="btn btn-sm file-btn"><span data-i18n="coach.importCsv">Import CSV</span><input type="file" id="csv-file" accept=".csv"></span>
+        </div>
+      </div>
+      <form id="form-expense" class="formrow tri" style="margin-bottom:0;align-items:end;">
+        <div class="field"><label data-i18n="coach.date">Date</label><input type="date" id="exp-date" required></div>
+        <div class="field"><label data-i18n="coach.category">Category</label><select id="exp-cat"></select></div>
+        <div class="field"><label data-i18n="coach.amount">Amount (RM)</label><input type="number" id="exp-amount" min="0" required></div>
+        <div class="field" style="grid-column:1/-1;"><label data-i18n="coach.note">Note (optional)</label><input type="text" id="exp-note" placeholder="e.g. Groceries - Jaya Grocer"></div>
+        <button type="submit" class="btn btn-primary" style="grid-column:1/-1;" data-i18n="coach.addExpense">+ Add Expense</button>
+      </form>
+      <div class="csv-review" id="csv-review" style="display:none;"></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:18px;">
+      <div class="card"><div class="card-title" style="margin-bottom:10px;" data-i18n="coach.byCategory">Spend by Category (this month)</div><div class="chart-wrap"><canvas id="chart-expense-cat"></canvas></div></div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;" data-i18n="coach.recent">Recent Expenses</div>
+        <table class="list-table"><tbody id="expense-list"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flexbar" style="margin-bottom:14px;">
+        <span class="card-title" data-i18n="coach.insights">Coach Insights</span>
+        <button class="btn btn-sm btn-primary" id="btn-generate-insights" data-i18n="coach.refresh">↻ Refresh Insights</button>
+      </div>
+      <div id="insights-out"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings">
+    <div class="view-head">
+      <div class="eyebrow" data-i18n="settings.eyebrow">Settings</div>
+      <h1 class="view-title" data-i18n="settings.title">Backup, sync, and advanced setup</h1>
+      <div class="view-sub" data-i18n="settings.sub">Your data lives on this device by default. These are optional, for power users.</div>
+    </div>
+
+    <div class="card settings-section">
+      <div class="settings-section-title" data-i18n="settings.backupTitle">Backup &amp; Restore</div>
+      <div class="settings-section-sub" data-i18n="settings.backupSub">Download a full copy of your data, or restore from a previous backup. Works without any setup.</div>
+      <div class="settings-row-actions">
+        <button class="btn btn-primary btn-sm" id="btn-export-backup" data-i18n="settings.exportBtn">⬇ Export Backup</button>
+        <span class="btn btn-sm file-btn"><span data-i18n="settings.importBtn">⬆ Import Backup</span><input type="file" id="import-file" accept=".json"></span>
+      </div>
+    </div>
+
+    <div class="card settings-section">
+      <div class="settings-section-title" data-i18n="settings.cloudTitle">Cloud Sync (Supabase)</div>
+      <div class="settings-section-sub" data-i18n="settings.cloudSub">Connect your own Supabase project to sync across devices. Requires setup — see the included SETUP.md.</div>
+      <div style="margin-bottom:14px;"><span class="status-pill disconnected" id="sb-status">● <span id="sb-status-text" data-i18n="settings.notConnected">Not connected</span></span></div>
+      <div class="formrow">
+        <div class="field"><label data-i18n="settings.supaUrl">Supabase Project URL</label><input type="text" id="sb-url" placeholder="https://xxxx.supabase.co"></div>
+        <div class="field"><label data-i18n="settings.supaKey">Supabase Anon Key</label><input type="text" id="sb-anon-key" placeholder="eyJhbGciOi..."></div>
+      </div>
+      <div class="settings-row-actions">
+        <button class="btn btn-sm" id="btn-sb-save" data-i18n="settings.saveConnection">Save Connection</button>
+      </div>
+      <div class="section-divider"></div>
+      <div class="formrow">
+        <div class="field" style="grid-column:1/-1;"><label data-i18n="settings.email">Email</label><input type="email" id="sb-email" placeholder="you@example.com"></div>
+      </div>
+      <div class="settings-row-actions">
+        <button class="btn btn-sm" id="btn-sb-magiclink" data-i18n="settings.sendLink">Send Magic Link</button>
+        <button class="btn btn-sm" id="btn-sb-signout" data-i18n="settings.signOut" style="display:none;">Sign Out</button>
+      </div>
+      <div class="settings-row-actions">
+        <button class="btn btn-sm btn-primary" id="btn-sb-push" data-i18n="settings.pushBtn">↑ Push to Cloud</button>
+        <button class="btn btn-sm btn-primary" id="btn-sb-pull" data-i18n="settings.pullBtn">↓ Pull from Cloud</button>
+      </div>
+      <div class="tiny muted" style="margin-top:10px;" id="sb-sync-status"></div>
+    </div>
+
+    <div class="card settings-section">
+      <div class="settings-section-title" data-i18n="settings.aiTitle">AI Coach — Live Mode (Advanced)</div>
+      <div class="settings-section-sub" data-i18n="settings.aiSub">By default, Coach Insights run entirely on-device using built-in rules. Point this at your own backend proxy (see worker.js + SETUP.md) to get live Claude-generated insights instead.</div>
+      <div style="margin-bottom:14px;"><span class="status-pill disconnected" id="ai-status">● <span id="ai-status-text" data-i18n="settings.notConfigured">Not configured (using on-device rules)</span></span></div>
+      <div class="formrow single">
+        <div class="field"><label data-i18n="settings.proxyUrl">AI Proxy URL</label><input type="text" id="ai-proxy-url" placeholder="https://your-worker.your-subdomain.workers.dev"></div>
+      </div>
+      <div class="settings-row-actions">
+        <button class="btn btn-sm" id="btn-ai-save" data-i18n="settings.saveProxy">Save</button>
+        <button class="btn btn-sm" id="btn-ai-test" data-i18n="settings.testProxy">Test Connection</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<footer>FreedomOS · Web3 Studio Tech · Your data stays on this device</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== THEME ===================== */
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('FOS_theme', theme);
+  const icon = theme==='dark' ? '☀️' : '🌙';
+  const a=document.getElementById('theme-toggle-app'), b=document.getElementById('theme-toggle-onb');
+  if(a) a.textContent=icon;
+  if(b) b.textContent=icon;
+  if(document.getElementById('app').style.display!=='none'){
+    const activeNav=document.querySelector('.navtab.active');
+    if(activeNav) showView(activeNav.dataset.nav);
+  }
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  applyTheme(cur==='light'?'dark':'light');
+}
+document.getElementById('theme-toggle-app').addEventListener('click', toggleTheme);
+document.getElementById('theme-toggle-onb').addEventListener('click', toggleTheme);
+applyTheme(localStorage.getItem('FOS_theme') || 'light');
+
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> el.classList.remove('show'), 2400);
+}
+
+/* ===================== I18N ===================== */
+const I18N = {
+en:{
+ "nav.dashboard":"Dashboard","nav.networth":"Net Worth","nav.pnl":"P&L","nav.calculators":"Calculators","nav.fire":"FIRE","nav.coach":"AI Coach","nav.settings":"Settings",
+ "dash.eyebrow":"Mission Control","dash.sub":"One number tells you everything: how far you've come, and when you arrive.",
+ "dash.toFreedom":"to freedom","dash.goalLabel":"Net Worth","dash.of":"of","dash.eta":"Est. Freedom Date",
+ "dash.healthScore":"Financial Health Score","dash.savingsRate":"Savings Rate","dash.debtRatio":"Debt Ratio",
+ "dash.emergencyFund":"Emergency Fund","dash.cagr":"Net Worth CAGR","dash.growth":"Net Worth Growth","dash.logSnapshot":"+ Log Snapshot",
+ "dash.weeklyReport":"Weekly Wealth Report","dash.generate":"Generate",
+ "nw.eyebrow":"Net Worth Tracker","nw.title":"Everything you own, everything you owe","nw.sub":"Log a snapshot regularly — your Freedom Date gets sharper with every entry.",
+ "nw.totalAssets":"Total Assets","nw.totalDebts":"Total Debts","nw.netWorth":"Net Worth","nw.allocation":"Asset Allocation",
+ "nw.growthChart":"Net Worth Over Time","nw.logSnapshot":"+ Log Today's Snapshot","nw.assets":"Assets","nw.debts":"Debts",
+ "nw.category":"Category","nw.name":"Name","nw.amount":"Amount","nw.addAsset":"+ Add Asset","nw.addDebt":"+ Add Debt",
+ "nw.groupTraditional":"Traditional Assets","nw.groupAlternative":"Alternative Assets",
+ "nw.epfBenchmarkTitle":"Malaysia Retirement Benchmark — EPF RIA Framework","nw.epfBenchmarkSub":"Your EPF/KWSP balance against the three official savings tiers (effective Jan 2026).",
+ "nw.epfBenchmarkSource":"Source: EPF Retirement Income Adequacy (RIA) Framework, based on Belanjawanku 2024/2025 (RM2,690/month adequate retirement income for a single individual). Basic Savings benchmark phases in from RM290,000 (2026) to RM390,000 (2028).",
+ "pnl.eyebrow":"Personal P&L","pnl.title":"What comes in, what goes out","pnl.sub":"Your personal income statement — log income here, expenses are managed in AI Coach.",
+ "pnl.date":"Date","pnl.category":"Source","pnl.amount":"Amount (RM)","pnl.note":"Note (optional)","pnl.addIncome":"+ Add Income",
+ "pnl.statement":"Income Statement","pnl.totalIncome":"Total Income","pnl.totalExpenses":"Total Expenses","pnl.netIncome":"Net Income (Savings)",
+ "pnl.savingsRateLabel":"Savings rate","pnl.syncHint":"Use these figures to refine your Freedom Date and Health Score.","pnl.sync":"Sync to Profile",
+ "pnl.trend":"Income vs Expense (6 months)","pnl.recentIncome":"Recent Income","pnl.noData":"No data for this month yet.",
+ "calc.eyebrow":"Financial Calculators","calc.title":"Plan every move before you make it","calc.sub":"Loans, budgets, savings goals, and coverage — all tuned to your Freedom Date.",
+ "calc.tabLoan":"Loan Calculator","calc.tabLiving":"Living Expenses","calc.tabGoal":"Goal Savings","calc.tabInsurance":"Insurance Coverage",
+ "calc.loanType":"Loan type","calc.loanAmount":"Loan amount (RM)","calc.loanRate":"Annual interest rate (%)","calc.loanTenure":"Tenure (years)",
+ "calc.monthlyInstallment":"Monthly Installment","calc.totalPayment":"Total Payment","calc.totalInterest":"Total Interest",
+ "calc.loanHint":"Add this loan straight to your Net Worth tracker as a debt.","calc.addAsDebt":"+ Add as Debt",
+ "calc.monthlyIncome":"Monthly income (optional, RM)","calc.totalLiving":"Total Monthly Living Expenses","calc.budgetSplit":"50/30/20 Guideline Check",
+ "calc.needs":"Needs (target ≤50%)","calc.wants":"Wants (target ≤30%)","calc.leftover":"Leftover for Savings",
+ "calc.livingHint":"This becomes your Monthly Expenses figure used across the app.","calc.useAsExpenses":"Use as My Monthly Expenses",
+ "calc.goalName":"Goal name","calc.goalTarget":"Target amount (RM)","calc.goalCurrent":"Current savings (RM)","calc.goalReturn":"Expected return (%/yr)",
+ "calc.goalMode":"Solve for","calc.goalModeYears":"Years to reach (given monthly amount)","calc.goalModeMonthly":"Required monthly (given target years)",
+ "calc.goalMonthly":"Monthly contribution (RM)","calc.goalYears":"Target years","calc.timeToGoal":"Time to Reach Goal","calc.requiredMonthly":"Required Monthly Contribution",
+ "calc.annualIncome":"Annual income (RM)","calc.coverMultiplier":"Coverage multiplier (× income)","calc.existingDebts":"Outstanding debts (RM)",
+ "calc.educationCost":"Future education costs (RM)","calc.existingCover":"Existing life coverage (RM)","calc.recommendedCover":"Recommended Additional Coverage",
+ "calc.disclaimer":"These calculators provide general estimates for planning purposes only and are not financial, tax, legal, or insurance advice. Consult a licensed professional for personalized recommendations.",
+ "fire.eyebrow":"Financial Independence Calculator","fire.title":"Find your number","fire.sub":"Three flavours of FIRE, plus your live Freedom Date based on actual progress.",
+ "fire.monthlyExpenses":"Monthly expenses (RM)","fire.lifestyleMult":"Desired lifestyle multiplier (Fat FIRE)","fire.swr":"Safe withdrawal rate (%)",
+ "fire.inflation":"Inflation (%/yr)","fire.returnRate":"Investment return (%/yr)","fire.age":"Current age",
+ "fire.explainerTitle":"How compounding gets you there","fire.pv":"PV — starting amount (RM)","fire.r":"r — annual rate (%)","fire.n":"n — years","fire.result":"Result",
+ "fire.whatif":"What-If: Freedom Date Simulator","fire.extraSavings":"Add extra monthly savings (RM)","fire.newEta":"New Freedom Date",
+ "coach.eyebrow":"AI Wealth Coach","coach.title":"Turn spending into freedom, faster","coach.sub":"Log expenses, then let the Coach show you exactly which moves shift your Freedom Date.",
+ "coach.logExpense":"Log Expenses","coach.importCsv":"Import CSV","coach.date":"Date","coach.category":"Category","coach.amount":"Amount (RM)",
+ "coach.note":"Note (optional)","coach.addExpense":"+ Add Expense","coach.byCategory":"Spend by Category (this month)","coach.recent":"Recent Expenses",
+ "coach.insights":"Coach Insights","coach.refresh":"↻ Refresh Insights",
+ "settings.eyebrow":"Settings","settings.title":"Backup, sync, and advanced setup","settings.sub":"Your data lives on this device by default. These are optional, for power users.",
+ "settings.backupTitle":"Backup & Restore","settings.backupSub":"Download a full copy of your data, or restore from a previous backup. Works without any setup.",
+ "settings.exportBtn":"⬇ Export Backup","settings.importBtn":"⬆ Import Backup",
+ "settings.cloudTitle":"Cloud Sync (Supabase)","settings.cloudSub":"Connect your own Supabase project to sync across devices. Requires setup — see the included SETUP.md.",
+ "settings.notConnected":"Not connected","settings.supaUrl":"Supabase Project URL","settings.supaKey":"Supabase Anon Key","settings.saveConnection":"Save Connection",
+ "settings.email":"Email","settings.sendLink":"Send Magic Link","settings.signOut":"Sign Out","settings.pushBtn":"↑ Push to Cloud","settings.pullBtn":"↓ Pull from Cloud",
+ "settings.aiTitle":"AI Coach — Live Mode (Advanced)","settings.aiSub":"By default, Coach Insights run entirely on-device using built-in rules. Point this at your own backend proxy (see worker.js + SETUP.md) to get live Claude-generated insights instead.",
+ "settings.notConfigured":"Not configured (using on-device rules)","settings.proxyUrl":"AI Proxy URL","settings.saveProxy":"Save","settings.testProxy":"Test Connection"
+},
+ms:{
+ "nav.dashboard":"Papan Pemuka","nav.networth":"Nilai Bersih","nav.pnl":"P&L","nav.calculators":"Kalkulator","nav.fire":"FIRE","nav.coach":"Jurulatih AI","nav.settings":"Tetapan",
+ "dash.eyebrow":"Pusat Kawalan","dash.sub":"Satu angka menceritakan semuanya: sejauh mana anda telah pergi, dan bila anda tiba.",
+ "dash.toFreedom":"ke arah kebebasan","dash.goalLabel":"Nilai Bersih","dash.of":"daripada","dash.eta":"Anggaran Tarikh Bebas",
+ "dash.healthScore":"Skor Kesihatan Kewangan","dash.savingsRate":"Kadar Simpanan","dash.debtRatio":"Nisbah Hutang",
+ "dash.emergencyFund":"Dana Kecemasan","dash.cagr":"CAGR Nilai Bersih","dash.growth":"Pertumbuhan Nilai Bersih","dash.logSnapshot":"+ Catat Snapshot",
+ "dash.weeklyReport":"Laporan Kekayaan Mingguan","dash.generate":"Jana",
+ "nw.eyebrow":"Penjejak Nilai Bersih","nw.title":"Semua yang anda miliki, semua yang anda hutang","nw.sub":"Catat snapshot secara berkala — Tarikh Bebas anda menjadi lebih tepat dengan setiap catatan.",
+ "nw.totalAssets":"Jumlah Aset","nw.totalDebts":"Jumlah Hutang","nw.netWorth":"Nilai Bersih","nw.allocation":"Peruntukan Aset",
+ "nw.growthChart":"Nilai Bersih Mengikut Masa","nw.logSnapshot":"+ Catat Snapshot Hari Ini","nw.assets":"Aset","nw.debts":"Hutang",
+ "nw.category":"Kategori","nw.name":"Nama","nw.amount":"Jumlah","nw.addAsset":"+ Tambah Aset","nw.addDebt":"+ Tambah Hutang",
+ "nw.groupTraditional":"Aset Tradisional","nw.groupAlternative":"Aset Alternatif",
+ "nw.epfBenchmarkTitle":"Penanda Aras Persaraan Malaysia — Rangka Kerja EPF RIA","nw.epfBenchmarkSub":"Baki EPF/KWSP anda berbanding tiga tahap simpanan rasmi (berkuat kuasa Jan 2026).",
+ "nw.epfBenchmarkSource":"Sumber: Rangka Kerja Kecukupan Pendapatan Persaraan (RIA) EPF, berdasarkan Belanjawanku 2024/2025 (RM2,690/bulan pendapatan persaraan mencukupi untuk individu bujang). Penanda aras Simpanan Asas dilaksanakan secara berperingkat dari RM290,000 (2026) ke RM390,000 (2028).",
+ "pnl.eyebrow":"P&L Peribadi","pnl.title":"Apa yang masuk, apa yang keluar","pnl.sub":"Penyata pendapatan peribadi anda — catat pendapatan di sini, perbelanjaan diuruskan di Jurulatih AI.",
+ "pnl.date":"Tarikh","pnl.category":"Sumber","pnl.amount":"Jumlah (RM)","pnl.note":"Nota (pilihan)","pnl.addIncome":"+ Tambah Pendapatan",
+ "pnl.statement":"Penyata Pendapatan","pnl.totalIncome":"Jumlah Pendapatan","pnl.totalExpenses":"Jumlah Perbelanjaan","pnl.netIncome":"Pendapatan Bersih (Simpanan)",
+ "pnl.savingsRateLabel":"Kadar simpanan","pnl.syncHint":"Gunakan angka ini untuk memperhalusi Tarikh Bebas dan Skor Kesihatan anda.","pnl.sync":"Segerak ke Profil",
+ "pnl.trend":"Pendapatan lwn Perbelanjaan (6 bulan)","pnl.recentIncome":"Pendapatan Terkini","pnl.noData":"Tiada data untuk bulan ini lagi.",
+ "calc.eyebrow":"Kalkulator Kewangan","calc.title":"Rancang setiap langkah sebelum bertindak","calc.sub":"Pinjaman, bajet, sasaran simpanan, dan perlindungan — semua diselaraskan dengan Tarikh Bebas anda.",
+ "calc.tabLoan":"Kalkulator Pinjaman","calc.tabLiving":"Perbelanjaan Sara Hidup","calc.tabGoal":"Simpanan Sasaran","calc.tabInsurance":"Perlindungan Insurans",
+ "calc.loanType":"Jenis pinjaman","calc.loanAmount":"Jumlah pinjaman (RM)","calc.loanRate":"Kadar faedah tahunan (%)","calc.loanTenure":"Tempoh (tahun)",
+ "calc.monthlyInstallment":"Ansuran Bulanan","calc.totalPayment":"Jumlah Bayaran","calc.totalInterest":"Jumlah Faedah",
+ "calc.loanHint":"Tambah pinjaman ini terus ke penjejak Nilai Bersih sebagai hutang.","calc.addAsDebt":"+ Tambah sebagai Hutang",
+ "calc.monthlyIncome":"Pendapatan bulanan (pilihan, RM)","calc.totalLiving":"Jumlah Perbelanjaan Sara Hidup Bulanan","calc.budgetSplit":"Semakan Garis Panduan 50/30/20",
+ "calc.needs":"Keperluan (sasaran ≤50%)","calc.wants":"Kehendak (sasaran ≤30%)","calc.leftover":"Baki untuk Simpanan",
+ "calc.livingHint":"Ini menjadi angka Perbelanjaan Bulanan anda yang digunakan di seluruh aplikasi.","calc.useAsExpenses":"Guna sebagai Perbelanjaan Bulanan Saya",
+ "calc.goalName":"Nama sasaran","calc.goalTarget":"Jumlah sasaran (RM)","calc.goalCurrent":"Simpanan semasa (RM)","calc.goalReturn":"Pulangan dijangka (%/thn)",
+ "calc.goalMode":"Selesaikan untuk","calc.goalModeYears":"Tahun untuk capai (diberi jumlah bulanan)","calc.goalModeMonthly":"Bulanan diperlukan (diberi tahun sasaran)",
+ "calc.goalMonthly":"Sumbangan bulanan (RM)","calc.goalYears":"Tahun sasaran","calc.timeToGoal":"Masa untuk Capai Sasaran","calc.requiredMonthly":"Sumbangan Bulanan Diperlukan",
+ "calc.annualIncome":"Pendapatan tahunan (RM)","calc.coverMultiplier":"Gandaan perlindungan (× pendapatan)","calc.existingDebts":"Hutang tertunggak (RM)",
+ "calc.educationCost":"Kos pendidikan masa depan (RM)","calc.existingCover":"Perlindungan hayat sedia ada (RM)","calc.recommendedCover":"Perlindungan Tambahan Disyorkan",
+ "calc.disclaimer":"Kalkulator ini memberikan anggaran umum untuk tujuan perancangan sahaja dan bukan nasihat kewangan, cukai, undang-undang atau insurans. Rujuk profesional bertauliah untuk cadangan peribadi.",
+ "fire.eyebrow":"Kalkulator Kebebasan Kewangan","fire.title":"Cari angka anda","fire.sub":"Tiga jenis FIRE, ditambah Tarikh Bebas langsung berdasarkan kemajuan sebenar.",
+ "fire.monthlyExpenses":"Perbelanjaan bulanan (RM)","fire.lifestyleMult":"Gandaan gaya hidup (Fat FIRE)","fire.swr":"Kadar pengeluaran selamat (%)",
+ "fire.inflation":"Inflasi (%/thn)","fire.returnRate":"Pulangan pelaburan (%/thn)","fire.age":"Umur semasa",
+ "fire.explainerTitle":"Bagaimana kompaun membawa anda ke sana","fire.pv":"PV — jumlah permulaan (RM)","fire.r":"r — kadar tahunan (%)","fire.n":"n — tahun","fire.result":"Keputusan",
+ "fire.whatif":"What-If: Simulator Tarikh Bebas","fire.extraSavings":"Tambah simpanan bulanan (RM)","fire.newEta":"Tarikh Bebas Baharu",
+ "coach.eyebrow":"Jurulatih Kekayaan AI","coach.title":"Tukar perbelanjaan kepada kebebasan, lebih pantas","coach.sub":"Catat perbelanjaan, biar Jurulatih tunjukkan langkah yang menggerakkan Tarikh Bebas anda.",
+ "coach.logExpense":"Catat Perbelanjaan","coach.importCsv":"Import CSV","coach.date":"Tarikh","coach.category":"Kategori","coach.amount":"Jumlah (RM)",
+ "coach.note":"Nota (pilihan)","coach.addExpense":"+ Tambah Perbelanjaan","coach.byCategory":"Perbelanjaan Mengikut Kategori (bulan ini)","coach.recent":"Perbelanjaan Terkini",
+ "coach.insights":"Pandangan Jurulatih","coach.refresh":"↻ Segar Semula",
+ "settings.eyebrow":"Tetapan","settings.title":"Sandaran, segerak, dan persediaan lanjutan","settings.sub":"Data anda kekal di peranti ini secara lalai. Ini adalah pilihan, untuk pengguna mahir.",
+ "settings.backupTitle":"Sandaran & Pemulihan","settings.backupSub":"Muat turun salinan penuh data anda, atau pulihkan daripada sandaran sebelumnya. Berfungsi tanpa persediaan.",
+ "settings.exportBtn":"⬇ Eksport Sandaran","settings.importBtn":"⬆ Import Sandaran",
+ "settings.cloudTitle":"Segerak Awan (Supabase)","settings.cloudSub":"Sambungkan projek Supabase anda sendiri untuk segerak merentas peranti. Memerlukan persediaan — lihat SETUP.md yang disertakan.",
+ "settings.notConnected":"Tidak disambungkan","settings.supaUrl":"URL Projek Supabase","settings.supaKey":"Kunci Anon Supabase","settings.saveConnection":"Simpan Sambungan",
+ "settings.email":"E-mel","settings.sendLink":"Hantar Pautan Ajaib","settings.signOut":"Log Keluar","settings.pushBtn":"↑ Muat Naik ke Awan","settings.pullBtn":"↓ Muat Turun dari Awan",
+ "settings.aiTitle":"Jurulatih AI — Mod Langsung (Lanjutan)","settings.aiSub":"Secara lalai, Pandangan Jurulatih berjalan sepenuhnya pada peranti menggunakan peraturan terbina dalam. Arahkan ke proksi backend anda sendiri (lihat worker.js + SETUP.md) untuk mendapatkan pandangan Claude langsung.",
+ "settings.notConfigured":"Tidak dikonfigurasi (menggunakan peraturan peranti)","settings.proxyUrl":"URL Proksi AI","settings.saveProxy":"Simpan","settings.testProxy":"Uji Sambungan"
+},
+zh:{
+ "nav.dashboard":"仪表板","nav.networth":"净资产","nav.pnl":"损益表","nav.calculators":"计算器","nav.fire":"FIRE","nav.coach":"AI 教练","nav.settings":"设置",
+ "dash.eyebrow":"任务控制中心","dash.sub":"一个数字说明一切：你已走了多远，何时抵达。",
+ "dash.toFreedom":"迈向自由","dash.goalLabel":"净资产","dash.of":"/","dash.eta":"预计自由日期",
+ "dash.healthScore":"财务健康分数","dash.savingsRate":"储蓄率","dash.debtRatio":"负债比率",
+ "dash.emergencyFund":"应急基金","dash.cagr":"净资产年复合增长率","dash.growth":"净资产增长","dash.logSnapshot":"+ 记录快照",
+ "dash.weeklyReport":"每周财富报告","dash.generate":"生成",
+ "nw.eyebrow":"净资产追踪器","nw.title":"你拥有的一切，你欠下的一切","nw.sub":"定期记录快照 — 每次记录都让自由日期更精确。",
+ "nw.totalAssets":"总资产","nw.totalDebts":"总负债","nw.netWorth":"净资产","nw.allocation":"资产配置",
+ "nw.growthChart":"净资产趋势","nw.logSnapshot":"+ 记录今日快照","nw.assets":"资产","nw.debts":"负债",
+ "nw.category":"类别","nw.name":"名称","nw.amount":"金额","nw.addAsset":"+ 添加资产","nw.addDebt":"+ 添加负债",
+ "nw.groupTraditional":"传统资产","nw.groupAlternative":"另类资产",
+ "nw.epfBenchmarkTitle":"马来西亚退休基准 — EPF RIA 框架","nw.epfBenchmarkSub":"您的公积金（EPF/KWSP）余额对比三个官方储蓄等级（自2026年1月生效）。",
+ "nw.epfBenchmarkSource":"来源：EPF退休收入充足性（RIA）框架，基于 Belanjawanku 2024/2025（单身人士每月充足退休收入为RM2,690）。基本储蓄基准从RM290,000（2026年）分阶段提高至RM390,000（2028年）。",
+ "pnl.eyebrow":"个人损益表","pnl.title":"收入与支出","pnl.sub":"您的个人损益表 — 在此记录收入，支出在 AI 教练中管理。",
+ "pnl.date":"日期","pnl.category":"来源","pnl.amount":"金额 (RM)","pnl.note":"备注（可选）","pnl.addIncome":"+ 添加收入",
+ "pnl.statement":"损益表","pnl.totalIncome":"总收入","pnl.totalExpenses":"总支出","pnl.netIncome":"净收入（储蓄）",
+ "pnl.savingsRateLabel":"储蓄率","pnl.syncHint":"使用这些数字来优化您的自由日期和健康分数。","pnl.sync":"同步到资料",
+ "pnl.trend":"收入与支出（6个月）","pnl.recentIncome":"近期收入","pnl.noData":"本月暂无数据。",
+ "calc.eyebrow":"财务计算器","calc.title":"行动之前先规划","calc.sub":"贷款、预算、储蓄目标和保障 — 全部对接您的自由日期。",
+ "calc.tabLoan":"贷款计算器","calc.tabLiving":"生活开支","calc.tabGoal":"目标储蓄","calc.tabInsurance":"保险保障",
+ "calc.loanType":"贷款类型","calc.loanAmount":"贷款金额 (RM)","calc.loanRate":"年利率 (%)","calc.loanTenure":"年限（年）",
+ "calc.monthlyInstallment":"每月分期付款","calc.totalPayment":"总还款额","calc.totalInterest":"总利息",
+ "calc.loanHint":"将此贷款直接添加到净资产追踪器作为负债。","calc.addAsDebt":"+ 添加为负债",
+ "calc.monthlyIncome":"每月收入（可选，RM）","calc.totalLiving":"每月生活开支总额","calc.budgetSplit":"50/30/20 准则检查",
+ "calc.needs":"需求（目标 ≤50%）","calc.wants":"欲望（目标 ≤30%）","calc.leftover":"储蓄余额",
+ "calc.livingHint":"这将成为整个应用程序使用的每月支出数字。","calc.useAsExpenses":"用作我的每月支出",
+ "calc.goalName":"目标名称","calc.goalTarget":"目标金额 (RM)","calc.goalCurrent":"当前储蓄 (RM)","calc.goalReturn":"预期回报率 (%/年)",
+ "calc.goalMode":"求解","calc.goalModeYears":"达到所需年数（给定每月金额）","calc.goalModeMonthly":"所需每月金额（给定目标年数）",
+ "calc.goalMonthly":"每月供款 (RM)","calc.goalYears":"目标年数","calc.timeToGoal":"达成目标所需时间","calc.requiredMonthly":"所需每月供款",
+ "calc.annualIncome":"年收入 (RM)","calc.coverMultiplier":"保障倍数（× 收入）","calc.existingDebts":"未偿债务 (RM)",
+ "calc.educationCost":"未来教育费用 (RM)","calc.existingCover":"现有人寿保障 (RM)","calc.recommendedCover":"建议追加保障",
+ "calc.disclaimer":"这些计算器仅提供一般规划估算，不构成财务、税务、法律或保险建议。请咨询持牌专业人士以获取个人化建议。",
+ "fire.eyebrow":"财务独立计算器","fire.title":"找到你的数字","fire.sub":"三种 FIRE 类型，加上基于实际进度的实时自由日期。",
+ "fire.monthlyExpenses":"每月支出 (RM)","fire.lifestyleMult":"理想生活倍数 (Fat FIRE)","fire.swr":"安全提领率 (%)",
+ "fire.inflation":"通胀率 (%/年)","fire.returnRate":"投资回报率 (%/年)","fire.age":"当前年龄",
+ "fire.explainerTitle":"复利如何带你到达","fire.pv":"PV — 起始金额 (RM)","fire.r":"r — 年利率 (%)","fire.n":"n — 年数","fire.result":"结果",
+ "fire.whatif":"假设模拟：自由日期模拟器","fire.extraSavings":"增加每月储蓄 (RM)","fire.newEta":"新的自由日期",
+ "coach.eyebrow":"AI 财富教练","coach.title":"把消费转化为更快的自由","coach.sub":"记录支出，让教练精确展示哪些改变能提前你的自由日期。",
+ "coach.logExpense":"记录支出","coach.importCsv":"导入 CSV","coach.date":"日期","coach.category":"类别","coach.amount":"金额 (RM)",
+ "coach.note":"备注（可选）","coach.addExpense":"+ 添加支出","coach.byCategory":"本月分类支出","coach.recent":"近期支出",
+ "coach.insights":"教练洞察","coach.refresh":"↻ 刷新洞察",
+ "settings.eyebrow":"设置","settings.title":"备份、同步与高级设置","settings.sub":"默认情况下，您的数据保存在此设备上。以下为可选的高级功能。",
+ "settings.backupTitle":"备份与恢复","settings.backupSub":"下载完整数据副本，或从先前的备份恢复。无需任何设置即可使用。",
+ "settings.exportBtn":"⬇ 导出备份","settings.importBtn":"⬆ 导入备份",
+ "settings.cloudTitle":"云同步（Supabase）","settings.cloudSub":"连接您自己的 Supabase 项目以跨设备同步。需要设置 — 请参阅随附的 SETUP.md。",
+ "settings.notConnected":"未连接","settings.supaUrl":"Supabase 项目网址","settings.supaKey":"Supabase Anon 密钥","settings.saveConnection":"保存连接",
+ "settings.email":"邮箱","settings.sendLink":"发送魔法链接","settings.signOut":"登出","settings.pushBtn":"↑ 上传到云端","settings.pullBtn":"↓ 从云端下载",
+ "settings.aiTitle":"AI 教练 — 实时模式（高级）","settings.aiSub":"默认情况下，教练洞察完全在设备上使用内置规则运行。指向您自己的后端代理（参见 worker.js + SETUP.md）以获取 Claude 实时生成的洞察。",
+ "settings.notConfigured":"未配置（使用设备规则）","settings.proxyUrl":"AI 代理网址","settings.saveProxy":"保存","settings.testProxy":"测试连接"
+}
+};
+let LANG='en';
+function t(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
+function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(el=>{ if(el.children.length===0) el.textContent = t(el.getAttribute('data-i18n')); }); }
+
+/* ===================== CATEGORIES ===================== */
+const ASSET_CATEGORIES = [
+ {key:'cash',tier:'primary',label:{en:'Cash & Bank',ms:'Tunai & Bank',zh:'现金与银行'}},
+ {key:'savings',tier:'primary',label:{en:'Savings & Fixed Deposits',ms:'Simpanan & FD',zh:'储蓄与定存'}},
+ {key:'epf',tier:'primary',label:{en:'EPF / KWSP',ms:'EPF / KWSP',zh:'公积金 EPF'}},
+ {key:'stocks',tier:'primary',label:{en:'Stocks & Equities',ms:'Saham & Ekuiti',zh:'股票与股权'}},
+ {key:'unit_trust',tier:'primary',label:{en:'Unit Trust / Mutual Funds',ms:'Unit Amanah / Dana',zh:'单位信托/基金'}},
+ {key:'bonds',tier:'primary',label:{en:'Bonds / Sukuk',ms:'Bon / Sukuk',zh:'债券/伊斯兰债券'}},
+ {key:'property',tier:'primary',label:{en:'Real Estate / Property',ms:'Hartanah',zh:'房地产'}},
+ {key:'insurance',tier:'primary',label:{en:'Insurance / ILP Cash Value',ms:'Nilai Tunai Insurans',zh:'保险现金价值'}},
+ {key:'metals',tier:'primary',label:{en:'Precious Metals (Gold/Silver)',ms:'Logam Berharga (Emas/Perak)',zh:'贵金属（黄金/白银）'}},
+ {key:'business',tier:'primary',label:{en:'Business Equity',ms:'Ekuiti Perniagaan',zh:'企业股权'}},
+ {key:'crypto',tier:'secondary',label:{en:'Crypto',ms:'Kripto',zh:'加密货币'}},
+ {key:'alternative',tier:'secondary',label:{en:'Other Alternative Assets',ms:'Aset Alternatif Lain',zh:'其他另类资产'}},
+ {key:'other',tier:'secondary',label:{en:'Other Assets',ms:'Aset Lain',zh:'其他资产'}}
+];
+const DEBT_CATEGORIES = [
+ {key:'mortgage',label:{en:'Home Loan',ms:'Pinjaman Rumah',zh:'房贷'}},
+ {key:'car',label:{en:'Car Loan',ms:'Pinjaman Kereta',zh:'车贷'}},
+ {key:'ptptn',label:{en:'PTPTN / Study Loan',ms:'PTPTN',zh:'助学贷款'}},
+ {key:'creditcard',label:{en:'Credit Card',ms:'Kad Kredit',zh:'信用卡'}},
+ {key:'personal',label:{en:'Personal Loan',ms:'Pinjaman Peribadi',zh:'个人贷款'}},
+ {key:'business',label:{en:'Business Loan',ms:'Pinjaman Perniagaan',zh:'商业贷款'}},
+ {key:'other',label:{en:'Other Debt',ms:'Hutang Lain',zh:'其他债务'}}
+];
+const EXPENSE_CATEGORIES = [
+ {key:'food',label:{en:'Food & Dining',ms:'Makanan',zh:'饮食'}},
+ {key:'transport',label:{en:'Transport',ms:'Pengangkutan',zh:'交通'}},
+ {key:'housing',label:{en:'Housing & Rent',ms:'Perumahan & Sewa',zh:'住房与租金'}},
+ {key:'utilities',label:{en:'Utilities',ms:'Utiliti',zh:'水电网'}},
+ {key:'family',label:{en:'Family & Education',ms:'Keluarga & Pendidikan',zh:'家庭与教育'}},
+ {key:'insurance_premium',label:{en:'Insurance Premiums',ms:'Premium Insurans',zh:'保险费'}},
+ {key:'debt_repayment',label:{en:'Debt Repayment',ms:'Bayaran Hutang',zh:'还款'}},
+ {key:'entertainment',label:{en:'Entertainment & Lifestyle',ms:'Hiburan & Gaya Hidup',zh:'娱乐与生活方式'}},
+ {key:'shopping',label:{en:'Shopping',ms:'Membeli-belah',zh:'购物'}},
+ {key:'business_expense',label:{en:'Business Expense',ms:'Perbelanjaan Perniagaan',zh:'业务支出'}},
+ {key:'other',label:{en:'Other',ms:'Lain-lain',zh:'其他'}}
+];
+const INCOME_CATEGORIES = [
+ {key:'salary',label:{en:'Salary',ms:'Gaji',zh:'薪水'}},
+ {key:'business_income',label:{en:'Business Income',ms:'Pendapatan Perniagaan',zh:'营业收入'}},
+ {key:'rental',label:{en:'Rental Income',ms:'Pendapatan Sewa',zh:'租金收入'}},
+ {key:'dividend',label:{en:'Dividends',ms:'Dividen',zh:'股息'}},
+ {key:'bonus',label:{en:'Bonus / Commission',ms:'Bonus / Komisen',zh:'奖金/佣金'}},
+ {key:'side_income',label:{en:'Side Income',ms:'Pendapatan Sampingan',zh:'副业收入'}},
+ {key:'other',label:{en:'Other Income',ms:'Pendapatan Lain',zh:'其他收入'}}
+];
+const LIVING_EXPENSE_ROWS = [
+ {key:'housing',label:{en:'Housing / Rent / Mortgage',ms:'Perumahan / Sewa / Gadai Janji',zh:'住房/租金/房贷'}, bucket:'needs'},
+ {key:'utilities',label:{en:'Utilities (electric, water, internet)',ms:'Utiliti (elektrik, air, internet)',zh:'水电网'}, bucket:'needs'},
+ {key:'food',label:{en:'Food & Groceries',ms:'Makanan & Barangan Runcit',zh:'饮食与日用品'}, bucket:'needs'},
+ {key:'transport',label:{en:'Transport / Fuel / Tolls',ms:'Pengangkutan / Minyak / Tol',zh:'交通/燃油/过路费'}, bucket:'needs'},
+ {key:'insurance_premium',label:{en:'Insurance Premiums',ms:'Premium Insurans',zh:'保险费'}, bucket:'needs'},
+ {key:'debt_repayment',label:{en:'Loan / Debt Repayments',ms:'Bayaran Pinjaman / Hutang',zh:'贷款/债务还款'}, bucket:'needs'},
+ {key:'family',label:{en:'Family & Education',ms:'Keluarga & Pendidikan',zh:'家庭与教育'}, bucket:'needs'},
+ {key:'entertainment',label:{en:'Entertainment & Lifestyle',ms:'Hiburan & Gaya Hidup',zh:'娱乐与生活方式'}, bucket:'wants'},
+ {key:'shopping',label:{en:'Shopping',ms:'Membeli-belah',zh:'购物'}, bucket:'wants'},
+ {key:'other',label:{en:'Other',ms:'Lain-lain',zh:'其他'}, bucket:'wants'}
+];
+const CSV_KEYWORD_MAP = [
+ [/grab(?!.*pay)|mcdonald|kfc|food|restoran|restaurant|mamak|cafe|kopitiam|nasi|starbucks/i,'food'],
+ [/grab(?=.*car)|touch.?n.?go|toll|petrol|shell|petron|caltex|parking|mrt|lrt|myrapid/i,'transport'],
+ [/rent|sewa|mortgage|rumah/i,'housing'],
+ [/tnb|indah water|unifi|astro|telco|maxis|celcom|digi|umobile|electric|water bill/i,'utilities'],
+ [/school|tuition|tadika|education|kolej/i,'family'],
+ [/prudential|aia|great eastern|takaful|allianz|insurance|premium/i,'insurance_premium'],
+ [/loan repayment|installment|ansuran/i,'debt_repayment'],
+ [/netflix|spotify|cinema|gsc|tgv|disney/i,'entertainment'],
+ [/shopee|lazada|zalora|shopping|mall/i,'shopping']
+];
+
+/* ===================== STATE ===================== */
+const STORAGE_KEY='FOS_v1';
+function defaultState(){
+  return { profile:null, assets:[], debts:[], netWorthHistory:[], expenses:[], income:[], insightsCache:null, settings:{aiProxyUrl:''} };
+}
+let STATE = loadState();
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed=JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  }catch(e){ return defaultState(); }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }
+function uid(){ return Math.random().toString(36).slice(2,10); }
+
+/* ===================== FORMULAS ===================== */
+function fmtRM(n){
+  if(n===null||n===undefined||isNaN(n)) return 'RM —';
+  const sign = n<0 ? '-' : '';
+  return sign + 'RM ' + Math.abs(Math.round(n)).toLocaleString('en-US');
+}
+function fmtDate(d){
+  if(!d) return '—';
+  const dt = (d instanceof Date) ? d : new Date(d);
+  if(isNaN(dt.getTime())) return '—';
+  return dt.toLocaleDateString('en-US',{month:'short', year:'numeric'});
+}
+function totalAssets(){ return STATE.assets.reduce((s,a)=>s+Number(a.amount||0),0); }
+function totalDebts(){ return STATE.debts.reduce((s,d)=>s+Number(d.amount||0),0); }
+function currentNetWorth(){ return totalAssets()-totalDebts(); }
+
+function computeCAGR(){
+  const hist=[...STATE.netWorthHistory].filter(h=>h.netWorth>0).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(hist.length<2) return null;
+  const first=hist[0], last=hist[hist.length-1];
+  const years=(new Date(last.date)-new Date(first.date))/(1000*3600*24*365.25);
+  if(years<=0.02) return null;
+  return Math.pow(last.netWorth/first.netWorth, 1/years)-1;
+}
+function solveFreedomDate(currentNW, goal, monthlyContribution, annualReturn){
+  if(currentNW>=goal) return {years:0, date:new Date()};
+  const r=annualReturn;
+  function fv(n){
+    if(Math.abs(r)<0.0001) return currentNW + monthlyContribution*12*n;
+    return currentNW*Math.pow(1+r,n) + monthlyContribution*12*((Math.pow(1+r,n)-1)/r);
+  }
+  if(fv(100) < goal) return null;
+  let lo=0, hi=100;
+  for(let i=0;i<80;i++){ const mid=(lo+hi)/2; if(fv(mid) < goal) lo=mid; else hi=mid; }
+  const years=hi;
+  const date=new Date(); date.setDate(1); date.setMonth(date.getMonth()+Math.round(years*12));
+  return {years, date};
+}
+function requiredMonthlyForTarget(current, target, years, annualReturn){
+  const r=annualReturn;
+  if(years<=0) return Math.max(target-current,0);
+  if(Math.abs(r)<0.0001) return Math.max((target-current)/(12*years),0);
+  const fvCurrent = current*Math.pow(1+r,years);
+  const annuityFactor = ((Math.pow(1+r,years)-1)/r)*12;
+  const monthly = (target-fvCurrent)/annuityFactor;
+  return Math.max(monthly,0);
+}
+function getProfile(){ return STATE.profile || {}; }
+
+function getEffectiveMonthly(){
+  const p=getProfile();
+  const now=new Date(); const ym=now.getFullYear()+'-'+now.getMonth();
+  const incThisMonth = STATE.income.filter(i=>{const d=new Date(i.date); return (d.getFullYear()+'-'+d.getMonth())===ym;}).reduce((s,i)=>s+Number(i.amount||0),0);
+  const expThisMonth = STATE.expenses.filter(e=>{const d=new Date(e.date); return (d.getFullYear()+'-'+d.getMonth())===ym;}).reduce((s,e)=>s+Number(e.amount||0),0);
+  if(incThisMonth>0){
+    return { monthlyExpenses: expThisMonth>0?expThisMonth:Number(p.monthlyExpenses||0), monthlySavings: Math.max(incThisMonth-expThisMonth,0), monthlyIncome: incThisMonth, source:'pnl' };
+  }
+  return { monthlyExpenses:Number(p.monthlyExpenses||0), monthlySavings:Number(p.monthlySavings||0), monthlyIncome:Number(p.monthlyExpenses||0)+Number(p.monthlySavings||0), source:'profile' };
+}
+
+function computeFIRE(){
+  const p=getProfile();
+  const monthlyExp = Number(document.getElementById('fire-expenses')?.value || p.monthlyExpenses || 0);
+  const swr = Number(document.getElementById('fire-swr')?.value || 4)/100;
+  const lifestyleMult = Number(document.getElementById('fire-lifestyle')?.value || 1.5);
+  const ret = Number(document.getElementById('fire-return')?.value ?? p.investmentReturn ?? 6)/100;
+  const age = Number(document.getElementById('fire-age')?.value || p.age || 30);
+  const retAge = Number(p.retirementAge || 60);
+  const annualExp = monthlyExp*12;
+  const fiNumber = annualExp * (1/swr);
+  const leanFI = annualExp*0.7*(1/swr);
+  const fatFI = annualExp*lifestyleMult*(1/swr);
+  const yearsToRet = Math.max(retAge-age, 0);
+  const coastFI = ret>0 ? fiNumber/Math.pow(1+ret, yearsToRet) : fiNumber;
+  return {fiNumber, leanFI, fatFI, coastFI, monthlyExp, swr, ret, age, retAge};
+}
+
+const LEVELS = [
+ {key:'explorer', min:0,  label:{en:'Broke Explorer',ms:'Peneroka Papa',zh:'破产探险家'}},
+ {key:'builder',  min:5,  label:{en:'Wealth Builder',ms:'Pembina Kekayaan',zh:'财富建设者'}},
+ {key:'collector',min:20, label:{en:'Asset Collector',ms:'Pengumpul Aset',zh:'资产收藏家'}},
+ {key:'hunter',   min:50, label:{en:'Freedom Hunter',ms:'Pemburu Kebebasan',zh:'自由猎人'}},
+ {key:'samurai',  min:80, label:{en:'Financial Samurai',ms:'Samurai Kewangan',zh:'财务武士'}},
+ {key:'freedom',  min:100,label:{en:'Financial Freedom',ms:'Kebebasan Kewangan',zh:'财务自由'}}
+];
+function getLevel(pct){ let lvl=LEVELS[0]; for(const l of LEVELS){ if(pct>=l.min) lvl=l; } return lvl; }
+
+/* EPF Retirement Income Adequacy (RIA) Framework — effective Jan 2026.
+   Source: EPF/KWSP official announcement, Belanjawanku 2024/2025 guide. */
+const EPF_RIA_TIERS = [
+  {key:'basic', amount:390000, label:{en:'Basic Savings',ms:'Simpanan Asas',zh:'基本储蓄'}},
+  {key:'adequate', amount:650000, label:{en:'Adequate Savings',ms:'Simpanan Mencukupi',zh:'足够储蓄'}},
+  {key:'enhanced', amount:1300000, label:{en:'Enhanced Savings',ms:'Simpanan Lanjutan',zh:'增强储蓄'}}
+];
+function renderEpfBenchmark(){
+  const wrap=document.getElementById('epf-benchmark-rows');
+  if(!wrap) return;
+  const epfBalance = STATE.assets.filter(a=>a.category==='epf').reduce((s,a)=>s+Number(a.amount||0),0);
+  wrap.innerHTML = EPF_RIA_TIERS.map(tier=>{
+    const pct=Math.min((epfBalance/tier.amount)*100,100);
+    return `<div class="bench-row">
+      <div class="bench-row-head"><span class="bench-row-label">${tier.label[LANG]}</span><span class="bench-row-target">${fmtRM(epfBalance)} / ${fmtRM(tier.amount)}</span></div>
+      <div class="bench-track"><div class="bench-fill" style="width:${pct}%;"></div></div>
+      <div class="bench-pct">${pct.toFixed(0)}%</div>
+    </div>`;
+  }).join('');
+}
+
+function computeHealthScore(){
+  const eff=getEffectiveMonthly();
+  const assets=totalAssets(), debts=totalDebts();
+  const cashLike = STATE.assets.filter(a=>a.category==='cash'||a.category==='savings').reduce((s,a)=>s+Number(a.amount||0),0);
+  const monthlyExp = eff.monthlyExpenses, monthlySavings = eff.monthlySavings, monthlyIncome = eff.monthlyIncome;
+
+  const savingsRate = monthlyIncome>0 ? monthlySavings/monthlyIncome : 0;
+  const savingsScore = Math.min(100, (savingsRate/0.3)*100);
+  const debtRatio = assets>0 ? debts/assets : (debts>0?1:0);
+  const debtScore = Math.max(0, 100 - Math.min(100, debtRatio*100));
+  const efMonths = monthlyExp>0 ? cashLike/monthlyExp : 0;
+  const efScore = Math.min(100, (efMonths/6)*100);
+  const categoriesUsed = new Set(STATE.assets.filter(a=>Number(a.amount)>0).map(a=>a.category)).size;
+  const diversificationScore = Math.min(100, (categoriesUsed/6)*100);
+  const cagr = computeCAGR();
+  const trendScore = cagr===null ? 50 : (cagr>0.02 ? 100 : (cagr>=0 ? 65 : 20));
+  const score = Math.round(savingsScore*0.25 + debtScore*0.20 + efScore*0.20 + diversificationScore*0.15 + trendScore*0.20);
+  return {score, savingsRate, debtRatio, efMonths, cagr};
+}
+
+/* ===================== NAV ===================== */
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.navtab').forEach(b=>b.classList.toggle('active', b.dataset.nav===id));
+  const el=document.getElementById('view-'+id);
+  if(el) el.classList.add('active');
+  if(id==='dashboard') renderDashboard();
+  if(id==='networth') renderNetWorth();
+  if(id==='pnl') renderPnL();
+  if(id==='calculators') renderCalculators();
+  if(id==='fire') renderFire();
+  if(id==='coach') renderCoach();
+  if(id==='settings') renderSettings();
+}
+document.querySelectorAll('[data-nav]').forEach(el=>{ el.addEventListener('click', ()=> showView(el.dataset.nav)); });
+document.querySelectorAll('.subtab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const group = btn.closest('.view');
+    group.querySelectorAll('.subtab').forEach(b=>b.classList.remove('active'));
+    group.querySelectorAll('.subview').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('sub-'+btn.dataset.sub).classList.add('active');
+    if(btn.dataset.sub==='calc-goal') updateGoalCalc();
+    if(btn.dataset.sub==='calc-loan') updateLoanCalc();
+  });
+});
+
+/* ===================== DIAL ===================== */
+function describeArc(cx,cy,r,startDeg,endDeg){
+  const toRad = d => (d-90)*Math.PI/180;
+  const start = {x:cx+r*Math.cos(toRad(startDeg)), y:cy+r*Math.sin(toRad(startDeg))};
+  const end   = {x:cx+r*Math.cos(toRad(endDeg)),   y:cy+r*Math.sin(toRad(endDeg))};
+  const largeArc = (endDeg-startDeg) <= 180 ? 0 : 1;
+  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+}
+function renderDial(pct){
+  const svg=document.getElementById('dial-svg');
+  const cx=130, cy=150, r=105;
+  const GSTART=-135, GEND=135;
+  const clampedPct=Math.max(0,Math.min(100,pct));
+  const valueDeg = GSTART + (clampedPct/100)*(GEND-GSTART);
+  const trackColor=cssVar('--surface-3'), tickColor=cssVar('--brass'), needleColor=cssVar('--text');
+  let svgContent = '';
+  svgContent += `<path d="${describeArc(cx,cy,r,GSTART,GEND)}" fill="none" stroke="${trackColor}" stroke-width="14" stroke-linecap="round"/>`;
+  if(clampedPct>0.3) svgContent += `<path d="${describeArc(cx,cy,r,GSTART,valueDeg)}" fill="none" stroke="url(#dialGrad)" stroke-width="14" stroke-linecap="round"/>`;
+  for(let i=0;i<=4;i++){
+    const tdeg=GSTART+(i/4)*(GEND-GSTART);
+    const rad=(tdeg-90)*Math.PI/180;
+    const x1=cx+(r-15)*Math.cos(rad), y1=cy+(r-15)*Math.sin(rad);
+    const x2=cx+(r+3)*Math.cos(rad), y2=cy+(r+3)*Math.sin(rad);
+    svgContent += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${tickColor}" stroke-width="2" opacity="0.55"/>`;
+  }
+  const nrad=(valueDeg-90)*Math.PI/180;
+  const nx=cx+(r-22)*Math.cos(nrad), ny=cy+(r-22)*Math.sin(nrad);
+  svgContent += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${needleColor}" stroke-width="2.5" stroke-linecap="round"/>`;
+  svgContent += `<circle cx="${cx}" cy="${cy}" r="5" fill="${tickColor}"/>`;
+  svgContent += `<defs><linearGradient id="dialGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+     <stop offset="0%" stop-color="${cssVar('--teal')}"/><stop offset="100%" stop-color="${cssVar('--brass')}"/></linearGradient></defs>`;
+  svg.innerHTML = svgContent;
+  document.getElementById('dial-pct').textContent = Math.round(clampedPct)+'%';
+}
+
+/* ===================== CHARTS ===================== */
+let charts={};
+function destroyChart(key){ if(charts[key]){ charts[key].destroy(); delete charts[key]; } }
+function applyChartDefaults(){ Chart.defaults.color = cssVar('--text-dim'); Chart.defaults.font.family = "'IBM Plex Mono', monospace"; }
+const PALETTE=['#C9A24B','#4FB8A6','#E2654F','#7C9CBF','#B07CC6','#8FAE5D','#D89A3E','#5A8FA0','#C46B8F','#9C7A2E','#3F7E74','#A85C46','#6E7BC4','#D4B483'];
+
+function renderNetWorthChart(canvasId, key){
+  const ctx=document.getElementById(canvasId); if(!ctx) return;
+  applyChartDefaults(); destroyChart(key);
+  const hist=[...STATE.netWorthHistory].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const labels=hist.map(h=>fmtDate(h.date)); const data=hist.map(h=>h.netWorth);
+  charts[key]=new Chart(ctx,{type:'line',data:{labels, datasets:[{data, borderColor:cssVar('--brass'), backgroundColor:cssVar('--brass-soft'), fill:true, tension:.35, pointRadius:3, pointBackgroundColor:cssVar('--brass'), borderWidth:2}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>fmtRM(c.parsed.y)}}},
+      scales:{y:{grid:{color:cssVar('--brass-line')}, ticks:{callback:(v)=>'RM '+(v/1000).toFixed(0)+'k'}}, x:{grid:{display:false}}}}});
+}
+function renderAllocationChart(){
+  const ctx=document.getElementById('chart-allocation'); if(!ctx) return;
+  applyChartDefaults(); destroyChart('alloc');
+  const byCat={}; STATE.assets.forEach(a=>{ byCat[a.category]=(byCat[a.category]||0)+Number(a.amount||0); });
+  const cats=ASSET_CATEGORIES.filter(c=>byCat[c.key]>0);
+  charts['alloc']=new Chart(ctx,{type:'doughnut',data:{labels:cats.map(c=>c.label[LANG]), datasets:[{data:cats.map(c=>byCat[c.key]), backgroundColor:PALETTE, borderColor:cssVar('--surface'), borderWidth:2}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{boxWidth:10, font:{size:10}}}, tooltip:{callbacks:{label:(c)=>c.label+': '+fmtRM(c.parsed)}}}}});
+}
+function renderCompoundChart(pv,r,n){
+  const ctx=document.getElementById('chart-compound'); if(!ctx) return;
+  applyChartDefaults(); destroyChart('compound');
+  const labels=[], data=[];
+  for(let i=0;i<=Math.max(n,1);i++){ labels.push('Y'+i); data.push(pv*Math.pow(1+r,i)); }
+  charts['compound']=new Chart(ctx,{type:'line',data:{labels, datasets:[{data, borderColor:cssVar('--teal'), backgroundColor:cssVar('--teal-soft'), fill:true, tension:.3, pointRadius:0, borderWidth:2}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>fmtRM(c.parsed.y)}}},
+      scales:{y:{grid:{color:cssVar('--brass-line')}, ticks:{callback:(v)=>'RM '+(v/1000).toFixed(0)+'k'}}, x:{grid:{display:false}}}}});
+}
+function renderExpenseCatChart(){
+  const ctx=document.getElementById('chart-expense-cat'); if(!ctx) return;
+  applyChartDefaults(); destroyChart('expcat');
+  const now=new Date(); const ym=now.getFullYear()+'-'+now.getMonth();
+  const byCat={};
+  STATE.expenses.forEach(e=>{ const d=new Date(e.date); if((d.getFullYear()+'-'+d.getMonth())===ym){ byCat[e.category]=(byCat[e.category]||0)+Number(e.amount||0); } });
+  const cats=EXPENSE_CATEGORIES.filter(c=>byCat[c.key]>0);
+  charts['expcat']=new Chart(ctx,{type:'bar',data:{labels:cats.map(c=>c.label[LANG]), datasets:[{data:cats.map(c=>byCat[c.key]), backgroundColor:cssVar('--brass'), borderRadius:4}]},
+    options:{responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>fmtRM(c.parsed.x)}}},
+      scales:{x:{grid:{color:cssVar('--brass-line')}, ticks:{callback:(v)=>'RM '+(v/1000).toFixed(1)+'k'}}, y:{grid:{display:false}}}}});
+}
+function renderPnlTrendChart(){
+  const ctx=document.getElementById('chart-pnl-trend'); if(!ctx) return;
+  applyChartDefaults(); destroyChart('pnltrend');
+  const months=[]; const now=new Date();
+  for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(), now.getMonth()-i, 1); months.push({ym:d.getFullYear()+'-'+d.getMonth(), label:d.toLocaleDateString('en-US',{month:'short'})}); }
+  const incData=months.map(m=>STATE.income.filter(x=>{const d=new Date(x.date); return (d.getFullYear()+'-'+d.getMonth())===m.ym;}).reduce((s,x)=>s+Number(x.amount||0),0));
+  const expData=months.map(m=>STATE.expenses.filter(x=>{const d=new Date(x.date); return (d.getFullYear()+'-'+d.getMonth())===m.ym;}).reduce((s,x)=>s+Number(x.amount||0),0));
+  charts['pnltrend']=new Chart(ctx,{type:'line',data:{labels:months.map(m=>m.label), datasets:[
+    {label:'Income', data:incData, borderColor:cssVar('--teal'), backgroundColor:'transparent', tension:.3, borderWidth:2, pointRadius:3},
+    {label:'Expenses', data:expData, borderColor:cssVar('--coral'), backgroundColor:'transparent', tension:.3, borderWidth:2, pointRadius:3}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:true, labels:{boxWidth:10,font:{size:10}}}, tooltip:{callbacks:{label:(c)=>c.dataset.label+': '+fmtRM(c.parsed.y)}}},
+    scales:{y:{grid:{color:cssVar('--brass-line')}, ticks:{callback:(v)=>'RM '+(v/1000).toFixed(0)+'k'}}, x:{grid:{display:false}}}}});
+}
+function renderLoanAmortChart(principal, monthlyRate, n, payment){
+  const ctx=document.getElementById('chart-loan-amort'); if(!ctx) return;
+  applyChartDefaults(); destroyChart('loanamort');
+  const years=Math.ceil(n/12);
+  const labels=[], principalData=[], interestData=[];
+  for(let y=1;y<=years;y++){
+    const k=Math.min(y*12,n);
+    let balance;
+    if(monthlyRate<=0) balance = principal - payment*k;
+    else balance = principal*Math.pow(1+monthlyRate,k) - payment*((Math.pow(1+monthlyRate,k)-1)/monthlyRate);
+    balance=Math.max(balance,0);
+    const principalPaid = principal-balance;
+    const totalPaid = payment*k;
+    const interestPaid = Math.max(totalPaid-principalPaid,0);
+    labels.push('Y'+y); principalData.push(principalPaid); interestData.push(interestPaid);
+  }
+  charts['loanamort']=new Chart(ctx,{type:'bar',data:{labels, datasets:[
+    {label:'Principal Paid', data:principalData, backgroundColor:cssVar('--teal'), stack:'s'},
+    {label:'Interest Paid', data:interestData, backgroundColor:cssVar('--coral'), stack:'s'}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:true, labels:{boxWidth:10,font:{size:10}}}, tooltip:{callbacks:{label:(c)=>c.dataset.label+': '+fmtRM(c.parsed.y)}}},
+    scales:{y:{stacked:true, grid:{color:cssVar('--brass-line')}, ticks:{callback:(v)=>'RM '+(v/1000).toFixed(0)+'k'}}, x:{stacked:true, grid:{display:false}}}}});
+}
+function renderGoalChart(current, target, monthly, r, years){
+  const ctx=document.getElementById('chart-goal'); if(!ctx) return;
+  applyChartDefaults(); destroyChart('goalchart');
+  const span=Math.max(Math.ceil(years||1),1);
+  const labels=[], data=[];
+  for(let i=0;i<=span;i++){
+    const v = Math.abs(r)<0.0001 ? current+monthly*12*i : current*Math.pow(1+r,i)+monthly*12*((Math.pow(1+r,i)-1)/(r||1));
+    labels.push('Y'+i); data.push(v);
+  }
+  charts['goalchart']=new Chart(ctx,{type:'line',data:{labels, datasets:[
+    {data, borderColor:cssVar('--brass'), backgroundColor:cssVar('--brass-soft'), fill:true, tension:.3, pointRadius:0, borderWidth:2},
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>fmtRM(c.parsed.y)}}},
+    scales:{y:{grid:{color:cssVar('--brass-line')}, ticks:{callback:(v)=>'RM '+(v/1000).toFixed(0)+'k'}}, x:{grid:{display:false}}}}});
+}
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  const p=getProfile();
+  document.getElementById('dash-greeting').textContent = (LANG==='ms'?'Selamat kembali, ':LANG==='zh'?'欢迎回来，':'Welcome back, ') + (p.name||'');
+  const nw=currentNetWorth();
+  const goal=Number(p.freedomGoal||0);
+  const pct = goal>0 ? Math.max(0,(nw/goal)*100) : 0;
+  renderDial(pct);
+  document.getElementById('dial-nw').textContent = fmtRM(nw);
+  document.getElementById('dial-goal').textContent = fmtRM(goal);
+
+  const eff=getEffectiveMonthly();
+  const solved = solveFreedomDate(nw, goal, eff.monthlySavings, Number(p.investmentReturn||6)/100);
+  document.getElementById('dial-eta').textContent = solved ? (solved.years<0.05 ? t('dash.toFreedom') : fmtDate(solved.date)) : '50+ yrs';
+
+  const lvl=getLevel(pct);
+  document.getElementById('level-label').textContent = lvl.label[LANG];
+  document.getElementById('dash-level-badge').innerHTML = `<span class="badge-level">★ ${lvl.label[LANG]}</span>`;
+
+  const health=computeHealthScore();
+  document.getElementById('health-score-num').textContent = health.score+'/100';
+  document.getElementById('m-savingsrate').textContent = (health.savingsRate*100).toFixed(0)+'%';
+  document.getElementById('m-debtratio').textContent = (health.debtRatio*100).toFixed(0)+'%';
+  document.getElementById('m-emergency').textContent = health.efMonths.toFixed(1)+'mo';
+  document.getElementById('m-cagr').textContent = health.cagr===null ? '—' : (health.cagr*100).toFixed(1)+'%';
+  const cagrEl=document.getElementById('m-cagr'); cagrEl.classList.remove('pos','neg');
+  if(health.cagr!==null) cagrEl.classList.add(health.cagr>=0?'pos':'neg');
+
+  renderNetWorthChart('chart-dash-networth','dashnw');
+}
+document.getElementById('btn-weekly-report').addEventListener('click', ()=>{
+  const hist=[...STATE.netWorthHistory].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const out=document.getElementById('weekly-report-out');
+  if(hist.length<2){
+    out.innerHTML = `<div class="insight-card"><div class="insight-body">${LANG==='ms'?'Catat sekurang-kurangnya dua snapshot untuk membuka laporan mingguan.':LANG==='zh'?'至少记录两次快照以解锁每周报告。':'Log at least two snapshots to unlock weekly reports.'}</div></div>`;
+    return;
+  }
+  const last=hist[hist.length-1];
+  const weekAgo=new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+  let ref=hist[0];
+  for(const h of hist){ if(new Date(h.date)<=weekAgo) ref=h; }
+  const delta=last.netWorth-ref.netWorth;
+  const dir = delta>=0 ? (LANG==='ms'?'meningkat':LANG==='zh'?'增长':'increased') : (LANG==='ms'?'menurun':LANG==='zh'?'下降':'decreased');
+  const txt = LANG==='ms' ? `Nilai bersih anda ${dir} ${fmtRM(Math.abs(delta))} minggu ini.` :
+              LANG==='zh' ? `本周您的净资产${dir}了 ${fmtRM(Math.abs(delta))}。` :
+              `Your net worth ${dir} ${fmtRM(Math.abs(delta))} this week.`;
+  out.innerHTML = `<div class="insight-card ${delta>=0?'good':'warn'}"><div class="insight-title">${fmtDate(new Date())}</div><div class="insight-body">${txt}</div></div>`;
+});
+
+/* ===================== NET WORTH ===================== */
+function populateSelect(el, list){ if(!el) return; el.innerHTML = list.map(c=>`<option value="${c.key}">${c.label[LANG]}</option>`).join(''); }
+function populateAssetSelect(el){
+  if(!el) return;
+  const primary=ASSET_CATEGORIES.filter(c=>c.tier==='primary');
+  const secondary=ASSET_CATEGORIES.filter(c=>c.tier==='secondary');
+  el.innerHTML = `<optgroup label="${t('nw.groupTraditional')}">${primary.map(c=>`<option value="${c.key}">${c.label[LANG]}</option>`).join('')}</optgroup>
+    <optgroup label="${t('nw.groupAlternative')}">${secondary.map(c=>`<option value="${c.key}">${c.label[LANG]}</option>`).join('')}</optgroup>`;
+}
+function renderNetWorth(){
+  populateAssetSelect(document.getElementById('asset-cat'));
+  populateSelect(document.getElementById('debt-cat'), DEBT_CATEGORIES);
+
+  document.getElementById('nw-total-assets').textContent = fmtRM(totalAssets());
+  document.getElementById('nw-total-debts').textContent = fmtRM(totalDebts());
+  document.getElementById('nw-net-worth').textContent = fmtRM(currentNetWorth());
+
+  const aList=document.getElementById('asset-list');
+  aList.innerHTML = STATE.assets.length ? STATE.assets.map(a=>{
+    const cat=ASSET_CATEGORIES.find(c=>c.key===a.category);
+    const tagClass = cat && cat.tier==='secondary' ? 'cat-tag alt' : 'cat-tag';
+    return `<tr><td><span class="${tagClass}">${cat?cat.label[LANG]:a.category}</span></td><td>${escapeHtml(a.name)}</td><td class="row-amt">${fmtRM(a.amount)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-del-asset="${a.id}">✕</button></td></tr>`;
+  }).join('') : `<tr><td colspan="4" class="empty-row">${LANG==='ms'?'Belum ada aset dicatat.':LANG==='zh'?'尚未记录资产。':'No assets logged yet.'}</td></tr>`;
+
+  const dList=document.getElementById('debt-list');
+  dList.innerHTML = STATE.debts.length ? STATE.debts.map(d=>{
+    const cat=DEBT_CATEGORIES.find(c=>c.key===d.category);
+    return `<tr><td><span class="cat-tag debt">${cat?cat.label[LANG]:d.category}</span></td><td>${escapeHtml(d.name)}</td><td class="row-amt">${fmtRM(d.amount)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-del-debt="${d.id}">✕</button></td></tr>`;
+  }).join('') : `<tr><td colspan="4" class="empty-row">${LANG==='ms'?'Belum ada hutang dicatat.':LANG==='zh'?'尚未记录负债。':'No debts logged yet.'}</td></tr>`;
+
+  aList.querySelectorAll('[data-del-asset]').forEach(b=>b.addEventListener('click', ()=>{ STATE.assets = STATE.assets.filter(a=>a.id!==b.dataset.delAsset); saveState(); renderNetWorth(); }));
+  dList.querySelectorAll('[data-del-debt]').forEach(b=>b.addEventListener('click', ()=>{ STATE.debts = STATE.debts.filter(d=>d.id!==b.dataset.delDebt); saveState(); renderNetWorth(); }));
+
+  renderAllocationChart();
+  renderNetWorthChart('chart-networth-full','nwfull');
+  renderEpfBenchmark();
+}
+document.getElementById('form-asset').addEventListener('submit', e=>{
+  e.preventDefault();
+  STATE.assets.push({id:uid(), category:document.getElementById('asset-cat').value, name:document.getElementById('asset-name').value, amount:Number(document.getElementById('asset-amount').value)});
+  saveState(); e.target.reset(); renderNetWorth();
+});
+document.getElementById('form-debt').addEventListener('submit', e=>{
+  e.preventDefault();
+  STATE.debts.push({id:uid(), category:document.getElementById('debt-cat').value, name:document.getElementById('debt-name').value, amount:Number(document.getElementById('debt-amount').value)});
+  saveState(); e.target.reset(); renderNetWorth();
+});
+document.getElementById('btn-log-snapshot').addEventListener('click', ()=>{
+  const today=new Date().toISOString().slice(0,10);
+  const nw=currentNetWorth();
+  const existingIdx = STATE.netWorthHistory.findIndex(h=>h.date===today);
+  if(existingIdx>=0) STATE.netWorthHistory[existingIdx].netWorth=nw; else STATE.netWorthHistory.push({date:today, netWorth:nw});
+  saveState(); renderNetWorth(); showToast(LANG==='ms'?'Snapshot disimpan':LANG==='zh'?'快照已保存':'Snapshot saved');
+});
+
+/* ===================== PERSONAL P&L ===================== */
+function getAvailableMonths(){
+  const set=new Set(); const now=new Date(); set.add(now.getFullYear()+'-'+now.getMonth());
+  STATE.income.forEach(i=>{const d=new Date(i.date); set.add(d.getFullYear()+'-'+d.getMonth());});
+  STATE.expenses.forEach(e=>{const d=new Date(e.date); set.add(d.getFullYear()+'-'+d.getMonth());});
+  return Array.from(set).sort().reverse();
+}
+function monthLabel(ym){ const [y,m]=ym.split('-').map(Number); return new Date(y,m,1).toLocaleDateString(LANG==='zh'?'zh-CN':LANG==='ms'?'ms-MY':'en-US',{month:'long',year:'numeric'}); }
+function renderPnL(){
+  populateSelect(document.getElementById('inc-cat'), INCOME_CATEGORIES);
+  document.getElementById('inc-date').value = new Date().toISOString().slice(0,10);
+  const monthSel=document.getElementById('pnl-month');
+  const months=getAvailableMonths();
+  const prevVal=monthSel.value;
+  monthSel.innerHTML = months.map(ym=>`<option value="${ym}">${monthLabel(ym)}</option>`).join('');
+  monthSel.value = months.includes(prevVal) ? prevVal : months[0];
+  renderPnlStatement(monthSel.value);
+  renderPnlTrendChart();
+  renderIncomeList();
+}
+function renderPnlStatement(ym){
+  const incRows = INCOME_CATEGORIES.map(c=>{
+    const total = STATE.income.filter(i=>{const d=new Date(i.date); return (d.getFullYear()+'-'+d.getMonth())===ym && i.category===c.key;}).reduce((s,i)=>s+Number(i.amount||0),0);
+    return {label:c.label[LANG], total};
+  }).filter(r=>r.total>0);
+  const expRows = EXPENSE_CATEGORIES.map(c=>{
+    const total = STATE.expenses.filter(e=>{const d=new Date(e.date); return (d.getFullYear()+'-'+d.getMonth())===ym && e.category===c.key;}).reduce((s,e)=>s+Number(e.amount||0),0);
+    return {label:c.label[LANG], total};
+  }).filter(r=>r.total>0);
+  const totalIncome = incRows.reduce((s,r)=>s+r.total,0);
+  const totalExpense = expRows.reduce((s,r)=>s+r.total,0);
+  const net = totalIncome-totalExpense;
+  const rate = totalIncome>0 ? (net/totalIncome*100) : 0;
+
+  let html='';
+  if(incRows.length===0 && expRows.length===0){
+    html = `<tr><td colspan="2" class="empty-row" style="text-align:left;padding-left:0;">${t('pnl.noData')}</td></tr>`;
+  } else {
+    html += `<tr><td colspan="2" class="pnl-section-label">${t('pnl.totalIncome')}</td></tr>`;
+    incRows.forEach(r=>{ html+=`<tr><td>${r.label}</td><td class="pnl-amt">${fmtRM(r.total)}</td></tr>`; });
+    html += `<tr class="pnl-total"><td>${t('pnl.totalIncome')}</td><td class="pnl-amt">${fmtRM(totalIncome)}</td></tr>`;
+    html += `<tr><td colspan="2" class="pnl-section-label">${t('pnl.totalExpenses')}</td></tr>`;
+    expRows.forEach(r=>{ html+=`<tr><td>${r.label}</td><td class="pnl-amt">${fmtRM(r.total)}</td></tr>`; });
+    html += `<tr class="pnl-total"><td>${t('pnl.totalExpenses')}</td><td class="pnl-amt">${fmtRM(totalExpense)}</td></tr>`;
+    html += `<tr class="pnl-net"><td>${t('pnl.netIncome')} (${rate.toFixed(0)}%)</td><td class="pnl-amt">${fmtRM(net)}</td></tr>`;
+  }
+  document.getElementById('pnl-statement-table').innerHTML = html;
+}
+document.getElementById('pnl-month').addEventListener('change', function(){ renderPnlStatement(this.value); });
+document.getElementById('form-income').addEventListener('submit', e=>{
+  e.preventDefault();
+  STATE.income.push({id:uid(), date:document.getElementById('inc-date').value, category:document.getElementById('inc-cat').value, amount:Number(document.getElementById('inc-amount').value), note:document.getElementById('inc-note').value});
+  saveState(); e.target.reset(); document.getElementById('inc-date').value=new Date().toISOString().slice(0,10); renderPnL();
+});
+function renderIncomeList(){
+  const list=[...STATE.income].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
+  const el=document.getElementById('income-list');
+  el.innerHTML = list.length ? list.map(i=>{
+    const cat=INCOME_CATEGORIES.find(c=>c.key===i.category);
+    return `<tr><td>${fmtDate(i.date)}</td><td><span class="cat-tag">${cat?cat.label[LANG]:i.category}</span></td><td class="row-amt">${fmtRM(i.amount)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-del-inc="${i.id}">✕</button></td></tr>`;
+  }).join('') : `<tr><td class="empty-row">${LANG==='ms'?'Belum ada pendapatan.':LANG==='zh'?'尚无收入记录。':'No income logged yet.'}</td></tr>`;
+  el.querySelectorAll('[data-del-inc]').forEach(b=>b.addEventListener('click', ()=>{ STATE.income = STATE.income.filter(x=>x.id!==b.dataset.delInc); saveState(); renderPnL(); }));
+}
+document.getElementById('btn-sync-pnl').addEventListener('click', ()=>{
+  const eff=getEffectiveMonthly();
+  if(eff.source!=='pnl'){ showToast(LANG==='ms'?'Tiada data pendapatan bulan ini':LANG==='zh'?'本月暂无收入数据':'No income data logged for this month yet'); return; }
+  if(!STATE.profile) return;
+  STATE.profile.monthlyExpenses = eff.monthlyExpenses;
+  STATE.profile.monthlySavings = eff.monthlySavings;
+  saveState();
+  showToast(LANG==='ms'?'Profil dikemas kini':LANG==='zh'?'资料已更新':'Profile updated');
+});
+
+/* ===================== CALCULATORS ===================== */
+function renderCalculators(){
+  updateLoanCalc(); renderLivingRows(); updateLivingCalc(); updateGoalCalc(); updateInsuranceCalc();
+}
+
+/* -- Loan -- */
+function computeLoan(){
+  const principal=Number(document.getElementById('loan-amount').value||0);
+  const annualRate=Number(document.getElementById('loan-rate').value||0)/100;
+  const tenure=Number(document.getElementById('loan-tenure').value||0);
+  const n=tenure*12; const monthlyRate=annualRate/12;
+  let payment;
+  if(n<=0) payment=0;
+  else if(monthlyRate<=0) payment=principal/n;
+  else payment = principal*monthlyRate*Math.pow(1+monthlyRate,n) / (Math.pow(1+monthlyRate,n)-1);
+  const totalPayment=payment*n;
+  const totalInterest=totalPayment-principal;
+  return {principal, annualRate, tenure, n, monthlyRate, payment, totalPayment, totalInterest};
+}
+function updateLoanCalc(){
+  const r=computeLoan();
+  document.getElementById('loan-monthly').textContent = fmtRM(r.payment);
+  document.getElementById('loan-total').textContent = fmtRM(r.totalPayment);
+  document.getElementById('loan-interest').textContent = fmtRM(r.totalInterest);
+  renderLoanAmortChart(r.principal, r.monthlyRate, r.n, r.payment);
+}
+['loan-type','loan-amount','loan-rate','loan-tenure'].forEach(id=>{ document.getElementById(id).addEventListener('input', updateLoanCalc); });
+document.getElementById('btn-loan-add-debt').addEventListener('click', ()=>{
+  const r=computeLoan();
+  const type=document.getElementById('loan-type').value;
+  const catMap={mortgage:'mortgage', car:'car', personal:'personal', business:'business'};
+  const nameMap={mortgage:'Home Loan',car:'Car Loan',personal:'Personal Loan',business:'Business Loan'};
+  STATE.debts.push({id:uid(), category:catMap[type]||'other', name:nameMap[type]||'Loan', amount:r.principal});
+  saveState();
+  showToast(LANG==='ms'?'Ditambah ke Nilai Bersih':LANG==='zh'?'已添加到净资产':'Added to Net Worth');
+});
+
+/* -- Living Expenses -- */
+function renderLivingRows(){
+  const wrap=document.getElementById('living-rows');
+  if(wrap.dataset.built==='1'){
+    wrap.querySelectorAll('[data-living-label]').forEach(el=>{ el.textContent = LIVING_EXPENSE_ROWS.find(r=>r.key===el.dataset.livingLabel).label[LANG]; });
+    return;
+  }
+  wrap.innerHTML = LIVING_EXPENSE_ROWS.map(r=>`
+    <div class="formrow single" style="grid-template-columns:2fr 1fr;align-items:center;margin-bottom:8px;">
+      <div data-living-label="${r.key}" style="font-size:13px;color:var(--text-dim);">${r.label[LANG]}</div>
+      <input type="number" min="0" value="0" id="living-${r.key}" data-living-input>
+    </div>`).join('');
+  wrap.dataset.built='1';
+  wrap.querySelectorAll('[data-living-input]').forEach(inp=> inp.addEventListener('input', updateLivingCalc));
+  document.getElementById('living-income').addEventListener('input', updateLivingCalc);
+}
+function updateLivingCalc(){
+  let total=0, needs=0, wants=0;
+  LIVING_EXPENSE_ROWS.forEach(r=>{
+    const v=Number(document.getElementById('living-'+r.key)?.value||0);
+    total+=v; if(r.bucket==='needs') needs+=v; else wants+=v;
+  });
+  document.getElementById('living-total').textContent = fmtRM(total);
+  const income=Number(document.getElementById('living-income').value||0);
+  const splitBox=document.getElementById('living-503020');
+  if(income>0){
+    splitBox.style.display='block';
+    document.getElementById('living-needs-pct').textContent=(needs/income*100).toFixed(0)+'%';
+    document.getElementById('living-wants-pct').textContent=(wants/income*100).toFixed(0)+'%';
+    document.getElementById('living-savings-pct').textContent=Math.max((income-total)/income*100,0).toFixed(0)+'%';
+  } else { splitBox.style.display='none'; }
+}
+document.getElementById('btn-living-sync').addEventListener('click', ()=>{
+  let total=0; LIVING_EXPENSE_ROWS.forEach(r=>{ total+=Number(document.getElementById('living-'+r.key)?.value||0); });
+  if(!STATE.profile) return;
+  STATE.profile.monthlyExpenses = total; saveState();
+  showToast(LANG==='ms'?'Perbelanjaan bulanan dikemas kini':LANG==='zh'?'每月支出已更新':'Monthly expenses updated');
+});
+
+/* -- Goal Savings -- */
+document.getElementById('goal-mode').addEventListener('change', function(){
+  const isYears = this.value==='years';
+  document.getElementById('goal-input-monthly-wrap').style.display = isYears ? 'block':'none';
+  document.getElementById('goal-input-years-wrap').style.display = isYears ? 'none':'block';
+  updateGoalCalc();
+});
+['goal-target','goal-current','goal-return','goal-monthly','goal-years'].forEach(id=>{ document.getElementById(id).addEventListener('input', updateGoalCalc); });
+function updateGoalCalc(){
+  const target=Number(document.getElementById('goal-target').value||0);
+  const current=Number(document.getElementById('goal-current').value||0);
+  const ret=Number(document.getElementById('goal-return').value||0)/100;
+  const mode=document.getElementById('goal-mode').value;
+  const labelEl=document.getElementById('goal-result-label'), valEl=document.getElementById('goal-result-val');
+  if(mode==='years'){
+    const monthly=Number(document.getElementById('goal-monthly').value||0);
+    labelEl.textContent=t('calc.timeToGoal');
+    const solved=solveFreedomDate(current, target, monthly, ret);
+    valEl.textContent = solved ? (solved.years<0.05 ? '0 ' + (LANG==='ms'?'tahun':LANG==='zh'?'年':'yrs') : solved.years.toFixed(1)+' '+(LANG==='ms'?'tahun':LANG==='zh'?'年':'yrs')) : '50+ yrs';
+    renderGoalChart(current, target, monthly, ret, solved?solved.years:30);
+  } else {
+    const years=Number(document.getElementById('goal-years').value||1);
+    labelEl.textContent=t('calc.requiredMonthly');
+    const monthly=requiredMonthlyForTarget(current, target, years, ret);
+    valEl.textContent=fmtRM(monthly)+'/mo';
+    renderGoalChart(current, target, monthly, ret, years);
+  }
+}
+
+/* -- Insurance -- */
+['ins-income','ins-multiplier','ins-debts','ins-education','ins-existing'].forEach(id=>{ document.getElementById(id).addEventListener('input', updateInsuranceCalc); });
+function updateInsuranceCalc(){
+  const income=Number(document.getElementById('ins-income').value||0);
+  const mult=Number(document.getElementById('ins-multiplier').value||0);
+  const debts=Number(document.getElementById('ins-debts').value||0);
+  const edu=Number(document.getElementById('ins-education').value||0);
+  const existing=Number(document.getElementById('ins-existing').value||0);
+  const recommended = income*mult + debts + edu;
+  const gap = recommended - existing;
+  document.getElementById('ins-result').textContent = fmtRM(Math.max(gap,0));
+  document.getElementById('ins-result-sub').textContent = gap<=0
+    ? (LANG==='ms'?'Anda kelihatan mempunyai perlindungan mencukupi.':LANG==='zh'?'您的保障看起来已经足够。':'You appear adequately covered.')
+    : (LANG==='ms'?`Berdasarkan jumlah keperluan ${fmtRM(recommended)}.`:LANG==='zh'?`基于总需求 ${fmtRM(recommended)} 计算。`:`Based on a total need of ${fmtRM(recommended)}.`);
+}
+document.getElementById('ins-debts').addEventListener('focus', function(){ if(Number(this.value)===0) this.value = Math.round(totalDebts()); updateInsuranceCalc(); });
+
+/* ===================== FIRE ===================== */
+function renderFire(){
+  const p=getProfile();
+  if(document.getElementById('fire-expenses').value==='') document.getElementById('fire-expenses').value = p.monthlyExpenses||0;
+  if(document.getElementById('fire-return').value==='') document.getElementById('fire-return').value = p.investmentReturn||6;
+  if(document.getElementById('fire-age').value==='') document.getElementById('fire-age').value = p.age||30;
+  updateFireOutputs(); updateExplainer(); updateWhatIf();
+}
+function updateFireOutputs(){
+  const f=computeFIRE();
+  const grid=document.getElementById('fire-output-grid');
+  grid.innerHTML = `
+    <div class="fire-card"><div class="fc-label">FI Number (Regular FIRE)</div><div class="fc-val mono">${fmtRM(f.fiNumber)}</div><div class="fc-note">${(f.swr*100).toFixed(1)}% withdrawal rate × annual expenses</div></div>
+    <div class="fire-card lean"><div class="fc-label">Lean FIRE</div><div class="fc-val mono">${fmtRM(f.leanFI)}</div><div class="fc-note">Bare-essentials lifestyle, 70% of current spend</div></div>
+    <div class="fire-card fat"><div class="fc-label">Fat FIRE</div><div class="fc-val mono">${fmtRM(f.fatFI)}</div><div class="fc-note">Upgraded lifestyle at ${f.swr?(1/f.swr).toFixed(0):25}× annual spend</div></div>
+    <div class="fire-card"><div class="fc-label">Coast FIRE (today)</div><div class="fc-val mono">${fmtRM(f.coastFI)}</div><div class="fc-note">Amount needed now to coast to FI by age ${f.retAge}</div></div>
+  `;
+}
+['fire-expenses','fire-lifestyle','fire-swr','fire-inflation','fire-return','fire-age'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{ updateFireOutputs(); updateWhatIf(); });
+});
+function updateExplainer(){
+  function recalc(){
+    const pv=Number(document.getElementById('exp-pv').value||0);
+    const r=Number(document.getElementById('exp-r').value||0)/100;
+    const n=Number(document.getElementById('exp-n').value||0);
+    const fv=pv*Math.pow(1+r,n);
+    document.getElementById('exp-result').textContent = `FV = ${fmtRM(fv)}`;
+    renderCompoundChart(pv,r,n);
+  }
+  ['exp-pv','exp-r','exp-n'].forEach(id=>{ document.getElementById(id).removeEventListener('input', recalc); document.getElementById(id).addEventListener('input', recalc); });
+  recalc();
+}
+function updateWhatIf(){
+  function recalc(){
+    const extra=Number(document.getElementById('whatif-extra').value||0);
+    document.getElementById('whatif-extra-val').textContent='RM '+extra.toLocaleString('en-US');
+    const p=getProfile();
+    const nw=currentNetWorth(), goal=Number(p.freedomGoal||0);
+    const ret=Number(document.getElementById('fire-return').value||p.investmentReturn||6)/100;
+    const eff=getEffectiveMonthly();
+    const solved=solveFreedomDate(nw, goal, eff.monthlySavings+extra, ret);
+    document.getElementById('whatif-eta').textContent = solved ? fmtDate(solved.date) : '50+ yrs';
+  }
+  const slider=document.getElementById('whatif-extra');
+  slider.removeEventListener('input', recalc); slider.addEventListener('input', recalc);
+  recalc();
+}
+
+/* ===================== COACH / EXPENSES ===================== */
+function renderCoach(){
+  populateSelect(document.getElementById('exp-cat'), EXPENSE_CATEGORIES);
+  document.getElementById('exp-date').value = new Date().toISOString().slice(0,10);
+  renderExpenseList(); renderExpenseCatChart();
+  if(STATE.insightsCache) renderInsights(STATE.insightsCache); else renderInsights(generateInsights());
+}
+function renderExpenseList(){
+  const list=[...STATE.expenses].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,12);
+  const el=document.getElementById('expense-list');
+  el.innerHTML = list.length ? list.map(e=>{
+    const cat=EXPENSE_CATEGORIES.find(c=>c.key===e.category);
+    return `<tr><td>${fmtDate(e.date)}</td><td><span class="cat-tag">${cat?cat.label[LANG]:e.category}</span></td><td class="row-amt">${fmtRM(e.amount)}</td>
+      <td><button class="btn btn-ghost btn-sm" data-del-exp="${e.id}">✕</button></td></tr>`;
+  }).join('') : `<tr><td class="empty-row">${LANG==='ms'?'Belum ada perbelanjaan.':LANG==='zh'?'尚无支出记录。':'No expenses yet.'}</td></tr>`;
+  el.querySelectorAll('[data-del-exp]').forEach(b=>b.addEventListener('click', ()=>{ STATE.expenses = STATE.expenses.filter(x=>x.id!==b.dataset.delExp); saveState(); renderCoach(); }));
+}
+document.getElementById('form-expense').addEventListener('submit', e=>{
+  e.preventDefault();
+  STATE.expenses.push({id:uid(), date:document.getElementById('exp-date').value, category:document.getElementById('exp-cat').value, amount:Number(document.getElementById('exp-amount').value), note:document.getElementById('exp-note').value, source:'manual'});
+  saveState(); e.target.reset(); document.getElementById('exp-date').value=new Date().toISOString().slice(0,10); renderCoach();
+});
+function autoCategorize(text){ for(const [re,cat] of CSV_KEYWORD_MAP){ if(re.test(text)) return cat; } return 'other'; }
+document.getElementById('csv-file').addEventListener('change', function(e){
+  const file=e.target.files[0]; if(!file) return;
+  Papa.parse(file, {header:true, skipEmptyLines:true, complete: function(results){
+    const rows=results.data; const parsed=[];
+    rows.forEach(r=>{
+      const keys=Object.keys(r).reduce((o,k)=>{o[k.toLowerCase().trim()]=r[k];return o;},{});
+      const dateRaw = keys.date || keys.transaction_date || keys.posting_date || '';
+      const desc = keys.description || keys.details || keys.note || keys.merchant || '';
+      const amtRaw = keys.amount || keys.debit || keys.value || '0';
+      let amount = Math.abs(parseFloat(String(amtRaw).replace(/[^0-9.\-]/g,'')) || 0);
+      let date = new Date(dateRaw); if(isNaN(date.getTime())) date = new Date();
+      if(amount>0) parsed.push({id:uid(), date:date.toISOString().slice(0,10), category:autoCategorize(desc), amount, note:desc, source:'csv'});
+    });
+    showCsvReview(parsed);
+  }});
+  e.target.value='';
+});
+function showCsvReview(rows){
+  const box=document.getElementById('csv-review');
+  if(!rows.length){ box.style.display='none'; return; }
+  box.style.display='block';
+  box.innerHTML = `<div class="flexbar" style="margin-bottom:10px;"><strong class="tiny">${rows.length} ${LANG==='ms'?'transaksi dikesan — semak kategori':LANG==='zh'?'笔交易已检测 — 请检查分类':'transactions detected — review categories'}</strong>
+    <button class="btn btn-primary btn-sm" id="csv-confirm">${LANG==='ms'?'Import Semua':LANG==='zh'?'全部导入':'Import All'}</button></div>
+    <table class="list-table"><tbody>` +
+    rows.map((r,i)=>`<tr><td>${fmtDate(r.date)}</td><td>${escapeHtml(r.note).slice(0,28)}</td>
+      <td><select data-csv-cat="${i}">${EXPENSE_CATEGORIES.map(c=>`<option value="${c.key}" ${c.key===r.category?'selected':''}>${c.label[LANG]}</option>`).join('')}</select></td>
+      <td class="row-amt">${fmtRM(r.amount)}</td></tr>`).join('') + `</tbody></table>`;
+  box.querySelectorAll('[data-csv-cat]').forEach(sel=>{ sel.addEventListener('change', ()=>{ rows[Number(sel.dataset.csvCat)].category = sel.value; }); });
+  document.getElementById('csv-confirm').addEventListener('click', ()=>{ STATE.expenses = STATE.expenses.concat(rows); saveState(); box.style.display='none'; box.innerHTML=''; renderCoach(); });
+}
+
+/* ===================== AI COACH — RULE ENGINE =====================
+   NOTE: runs fully client-side, no external calls — works offline, costs nothing.
+   To upgrade to live Claude-generated insights, stand up a backend proxy (Cloudflare
+   Worker / Supabase Edge Function, same pattern as OrdXYZ) holding the real API key,
+   forward the JSON summary this engine builds, and render the model's text instead.
+   Never put a raw API key in this file. */
+function buildMonthlyCategoryTotals(monthsBack){
+  const buckets={};
+  STATE.expenses.forEach(e=>{ const d=new Date(e.date); const key=d.getFullYear()+'-'+d.getMonth(); buckets[key]=buckets[key]||{}; buckets[key][e.category]=(buckets[key][e.category]||0)+Number(e.amount||0); });
+  const keys=Object.keys(buckets).sort();
+  return keys.slice(-monthsBack).map(k=>buckets[k]);
+}
+function generateInsights(){
+  const p=getProfile(); const insights=[];
+  const months=buildMonthlyCategoryTotals(2);
+  const nw=currentNetWorth(), goal=Number(p.freedomGoal||0);
+  const ret=Number(p.investmentReturn||6)/100;
+  const eff=getEffectiveMonthly();
+  const baseSolve=solveFreedomDate(nw, goal, eff.monthlySavings, ret);
+
+  if(months.length===2){
+    const [prev,curr]=months;
+    let biggestCat=null, biggestIncrease=0;
+    EXPENSE_CATEGORIES.forEach(c=>{ const inc=(curr[c.key]||0)-(prev[c.key]||0); if(inc>biggestIncrease){ biggestIncrease=inc; biggestCat=c; } });
+    if(biggestCat && curr[biggestCat.key]>200){
+      const reduceAmt = curr[biggestCat.key]*0.15;
+      const altSolve = solveFreedomDate(nw, goal, eff.monthlySavings+reduceAmt, ret);
+      let monthsSaved=0;
+      if(baseSolve && altSolve) monthsSaved = Math.round((baseSolve.years-altSolve.years)*12);
+      const txt = LANG==='ms'
+        ? `Anda berbelanja ${fmtRM(curr[biggestCat.key])} untuk ${biggestCat.label.ms} bulan ini, naik daripada bulan lepas. Kurangkan 15% membebaskan ${fmtRM(reduceAmt)}/bulan.`
+        : LANG==='zh'
+        ? `本月您在${biggestCat.label.zh}花费了 ${fmtRM(curr[biggestCat.key])}，较上月增加。减少15%可释放 ${fmtRM(reduceAmt)}/月。`
+        : `You spent ${fmtRM(curr[biggestCat.key])} on ${biggestCat.label.en} this month, up from last month. Cutting it 15% frees up ${fmtRM(reduceAmt)}/month.`;
+      insights.push({ title: (LANG==='ms'?'Perbelanjaan meningkat: ':LANG==='zh'?'支出上升：':'Spending climbed: ')+biggestCat.label[LANG], body: txt, type:'warn',
+        impact: monthsSaved>0 ? (LANG==='ms'?`Memajukan Tarikh Bebas ${monthsSaved} bulan`:LANG==='zh'?`自由日期提前 ${monthsSaved} 个月`:`Pulls Freedom Date forward ${monthsSaved} months`) : null });
+    }
+  } else {
+    insights.push({ title: LANG==='ms'?'Belum cukup data':LANG==='zh'?'数据不足':'Not enough data yet',
+      body: LANG==='ms'?'Catat perbelanjaan selama 2 bulan untuk membuka pandangan trend.':LANG==='zh'?'记录两个月的支出以解锁趋势洞察。':'Log expenses across 2 months to unlock trend insights.', type:'good' });
+  }
+
+  const health=computeHealthScore();
+  if(health.savingsRate<0.2){
+    insights.push({ title: LANG==='ms'?'Kadar simpanan rendah':LANG==='zh'?'储蓄率偏低':'Savings rate is low',
+      body: LANG==='ms'?`Kadar simpanan anda ${(health.savingsRate*100).toFixed(0)}% berbanding sasaran sihat 20-30%. Setiap RM100 tambahan sebulan mempercepatkan kebebasan kewangan anda.`
+           :LANG==='zh'?`您的储蓄率为${(health.savingsRate*100).toFixed(0)}%，健康目标是20-30%。每月多储蓄RM100都能加快财务自由进程。`
+           :`Your savings rate is ${(health.savingsRate*100).toFixed(0)}%, below the healthy 20-30% target. Every extra RM100/month meaningfully speeds up your Freedom Date.`, type:'warn' });
+  }
+  if(health.efMonths<6){
+    insights.push({ title: LANG==='ms'?'Dana kecemasan di bawah sasaran':LANG==='zh'?'应急基金未达标':'Emergency fund below target',
+      body: LANG==='ms'?`Anda mempunyai ${health.efMonths.toFixed(1)} bulan perbelanjaan dalam tunai. Sasaran selamat ialah 6 bulan sebelum melabur secara agresif.`
+           :LANG==='zh'?`您目前有${health.efMonths.toFixed(1)}个月的现金储备。建议在积极投资前先达到6个月的安全目标。`
+           :`You're holding ${health.efMonths.toFixed(1)} months of expenses in cash. A safe target is 6 months before investing aggressively elsewhere.`, type:'warn' });
+  }
+  const ccDebt = STATE.debts.filter(d=>d.category==='creditcard').reduce((s,d)=>s+Number(d.amount||0),0);
+  if(ccDebt>0){
+    insights.push({ title: LANG==='ms'?'Hutang kad kredit memberi kesan':LANG==='zh'?'信用卡债务影响较大':'Credit card debt is costing you',
+      body: LANG==='ms'?`${fmtRM(ccDebt)} dalam hutang kad kredit biasanya membawa kadar faedah 15-18% setahun — lebih tinggi daripada pulangan pelaburan anda. Utamakan ini dahulu.`
+           :LANG==='zh'?`${fmtRM(ccDebt)} 的信用卡债务通常年利率高达15-18% — 高于您的投资回报率。建议优先清还。`
+           :`${fmtRM(ccDebt)} in credit card debt typically carries 15-18% annual interest — higher than your investment return. Prioritize clearing this first.`, type:'warn' });
+  }
+  if(eff.source==='pnl' && eff.monthlyIncome>0 && eff.monthlySavings/eff.monthlyIncome > 0.4){
+    insights.push({ title: LANG==='ms'?'Kadar simpanan cemerlang':LANG==='zh'?'储蓄表现优异':'Excellent savings rate',
+      body: LANG==='ms'?'P&L bulan ini menunjukkan kadar simpanan yang kukuh. Pertimbangkan untuk melaraskan peruntukan pelaburan anda.':LANG==='zh'?'本月损益表显示储蓄率强劲。可以考虑优化您的投资配置。':"This month's P&L shows a strong savings rate. Consider reviewing your investment allocation to put that surplus to work.", type:'good' });
+  }
+  if(insights.filter(i=>i.type==='warn').length===0){
+    insights.push({ title: LANG==='ms'?'Anda berada di landasan yang baik':LANG==='zh'?'您正稳步前进':'You\'re on solid footing',
+      body: LANG==='ms'?'Tiada amaran kritikal dikesan. Teruskan catat secara konsisten untuk pandangan yang lebih tepat.':LANG==='zh'?'未检测到重大警示。继续保持稳定记录以获得更精确的洞察。':'No critical flags detected. Keep logging consistently for sharper insights over time.', type:'good' });
+  }
+  STATE.insightsCache = insights; saveState();
+  return insights.slice(0,4);
+}
+function renderInsights(list){
+  const out=document.getElementById('insights-out');
+  out.innerHTML = list.map(i=>`<div class="insight-card ${i.type==='warn'?'warn':i.type==='good'?'good':''}"><div class="insight-title">${i.title}</div><div class="insight-body">${i.body}</div>${i.impact ? `<div class="insight-impact">${i.impact}</div>` : ''}</div>`).join('');
+}
+document.getElementById('btn-generate-insights').addEventListener('click', ()=>{ refreshInsights(); });
+async function refreshInsights(){
+  const btn=document.getElementById('btn-generate-insights');
+  const ruleBased = generateInsights();
+  renderInsights(ruleBased);
+  const proxyUrl = (STATE.settings && STATE.settings.aiProxyUrl) ? STATE.settings.aiProxyUrl.trim() : '';
+  if(!proxyUrl) return;
+  if(btn) btn.disabled = true;
+  try{
+    const summary = buildAiSummary();
+    const res = await fetchWithTimeout(proxyUrl, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ summary, lang: LANG })
+    }, 12000);
+    if(!res.ok) throw new Error('Proxy returned '+res.status);
+    const data = await res.json();
+    let liveInsights = null;
+    if(Array.isArray(data.insights)) liveInsights = data.insights;
+    else if(typeof data.insight === 'string'){
+      try{ liveInsights = JSON.parse(data.insight); }catch(e){ liveInsights = [{title: LANG==='ms'?'Pandangan AI':LANG==='zh'?'AI 洞察':'AI Insight', body:data.insight, type:'good'}]; }
+    }
+    if(liveInsights && liveInsights.length){
+      liveInsights = liveInsights.map(i=>({title:i.title||'', body:i.body||'', type:i.type||'good'}));
+      renderInsights(liveInsights);
+    }
+  }catch(err){
+    // silent fallback to rule-based insights already rendered above
+    console.warn('AI proxy unavailable, using on-device insights:', err.message);
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+function buildAiSummary(){
+  const p=getProfile(); const eff=getEffectiveMonthly(); const health=computeHealthScore();
+  const nw=currentNetWorth(), goal=Number(p.freedomGoal||0);
+  const solved=solveFreedomDate(nw, goal, eff.monthlySavings, Number(p.investmentReturn||6)/100);
+  const months=buildMonthlyCategoryTotals(2);
+  return {
+    segment: p.segment, netWorth: nw, freedomGoal: goal, freedomDate: solved?solved.years:null,
+    monthlyExpenses: eff.monthlyExpenses, monthlySavings: eff.monthlySavings, savingsRate: health.savingsRate,
+    debtRatio: health.debtRatio, emergencyFundMonths: health.efMonths, healthScore: health.score,
+    recentExpenseCategories: months
+  };
+}
+function fetchWithTimeout(url, opts, ms){
+  return Promise.race([
+    fetch(url, opts),
+    new Promise((_,reject)=> setTimeout(()=>reject(new Error('timeout')), ms))
+  ]);
+}
+
+/* ===================== SETTINGS: BACKUP / CLOUD SYNC / AI PROXY ===================== */
+function renderSettings(){
+  document.getElementById('ai-proxy-url').value = (STATE.settings && STATE.settings.aiProxyUrl) || '';
+  updateAiStatusUI();
+  const sb = loadSbConfig();
+  document.getElementById('sb-url').value = sb.url || '';
+  document.getElementById('sb-anon-key').value = sb.anonKey || '';
+  updateSbStatusUI();
+}
+
+/* -- Backup / Restore (local file, no setup needed) -- */
+document.getElementById('btn-export-backup').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(STATE, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = `freedomos-backup-${dateStr}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(LANG==='ms'?'Sandaran dimuat turun':LANG==='zh'?'备份已下载':'Backup downloaded');
+});
+document.getElementById('import-file').addEventListener('change', function(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload = function(evt){
+    try{
+      const parsed = JSON.parse(evt.target.result);
+      if(!parsed || typeof parsed !== 'object') throw new Error('invalid');
+      STATE = Object.assign(defaultState(), parsed);
+      saveState();
+      showToast(LANG==='ms'?'Sandaran dipulihkan':LANG==='zh'?'备份已恢复':'Backup restored');
+      boot();
+    }catch(err){
+      showToast(LANG==='ms'?'Fail tidak sah':LANG==='zh'?'文件无效':'Invalid backup file');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+
+/* -- AI Proxy config -- */
+function updateAiStatusUI(){
+  const pill=document.getElementById('ai-status'), text=document.getElementById('ai-status-text');
+  const configured = STATE.settings && STATE.settings.aiProxyUrl;
+  pill.classList.toggle('connected', !!configured);
+  pill.classList.toggle('disconnected', !configured);
+  text.textContent = configured ? (LANG==='ms'?'Dikonfigurasi':LANG==='zh'?'已配置':'Configured') : t('settings.notConfigured');
+}
+document.getElementById('btn-ai-save').addEventListener('click', ()=>{
+  if(!STATE.settings) STATE.settings={};
+  STATE.settings.aiProxyUrl = document.getElementById('ai-proxy-url').value.trim();
+  saveState(); updateAiStatusUI();
+  showToast(LANG==='ms'?'Disimpan':LANG==='zh'?'已保存':'Saved');
+});
+document.getElementById('btn-ai-test').addEventListener('click', async ()=>{
+  const url = document.getElementById('ai-proxy-url').value.trim();
+  const statusEl=document.getElementById('ai-status-text');
+  if(!url){ showToast(LANG==='ms'?'Masukkan URL dahulu':LANG==='zh'?'请先输入网址':'Enter a URL first'); return; }
+  statusEl.textContent = LANG==='ms'?'Menguji...':LANG==='zh'?'测试中...':'Testing...';
+  try{
+    const res = await fetchWithTimeout(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({summary:{test:true}, lang:LANG})}, 10000);
+    if(res.ok){ statusEl.textContent = LANG==='ms'?'Sambungan berjaya':LANG==='zh'?'连接成功':'Connection successful'; document.getElementById('ai-status').classList.add('connected'); document.getElementById('ai-status').classList.remove('disconnected','error'); }
+    else throw new Error('HTTP '+res.status);
+  }catch(err){
+    statusEl.textContent = (LANG==='ms'?'Gagal: ':LANG==='zh'?'失败：':'Failed: ')+err.message;
+    document.getElementById('ai-status').classList.add('error'); document.getElementById('ai-status').classList.remove('connected');
+  }
+});
+
+/* -- Supabase Cloud Sync --
+   NOTE: this talks directly to your own Supabase project's REST (PostgREST) and
+   Auth (GoTrue) endpoints — no SDK needed. Requires you to create a Supabase
+   project and run the schema in supabase_schema.sql first (see SETUP.md). */
+const SB_CONFIG_KEY='FOS_supabase_config';
+const SB_SESSION_KEY='FOS_supabase_session';
+function loadSbConfig(){ try{ return JSON.parse(localStorage.getItem(SB_CONFIG_KEY))||{}; }catch(e){ return {}; } }
+function saveSbConfig(cfg){ localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(cfg)); }
+function loadSbSession(){ try{ return JSON.parse(localStorage.getItem(SB_SESSION_KEY))||null; }catch(e){ return null; } }
+function saveSbSession(sess){ localStorage.setItem(SB_SESSION_KEY, JSON.stringify(sess)); }
+function clearSbSession(){ localStorage.removeItem(SB_SESSION_KEY); }
+function parseJwt(token){
+  try{
+    const base64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    const json = decodeURIComponent(atob(base64).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return JSON.parse(json);
+  }catch(e){ return null; }
+}
+function updateSbStatusUI(){
+  const pill=document.getElementById('sb-status'), text=document.getElementById('sb-status-text');
+  const session=loadSbSession();
+  const signoutBtn=document.getElementById('btn-sb-signout');
+  if(session && session.access_token){
+    pill.classList.add('connected'); pill.classList.remove('disconnected','error');
+    text.textContent = session.email || (LANG==='ms'?'Disambungkan':LANG==='zh'?'已连接':'Connected');
+    signoutBtn.style.display='inline-flex';
+  } else {
+    pill.classList.remove('connected','error'); pill.classList.add('disconnected');
+    text.textContent = t('settings.notConnected');
+    signoutBtn.style.display='none';
+  }
+}
+document.getElementById('btn-sb-save').addEventListener('click', ()=>{
+  const url=document.getElementById('sb-url').value.trim().replace(/\/$/,'');
+  const anonKey=document.getElementById('sb-anon-key').value.trim();
+  saveSbConfig({url, anonKey});
+  showToast(LANG==='ms'?'Disimpan':LANG==='zh'?'已保存':'Saved');
+});
+document.getElementById('btn-sb-magiclink').addEventListener('click', async ()=>{
+  const cfg=loadSbConfig(); const email=document.getElementById('sb-email').value.trim();
+  const statusEl=document.getElementById('sb-sync-status');
+  if(!cfg.url || !cfg.anonKey){ showToast(LANG==='ms'?'Simpan sambungan Supabase dahulu':LANG==='zh'?'请先保存 Supabase 连接':'Save your Supabase connection first'); return; }
+  if(!email){ showToast(LANG==='ms'?'Masukkan e-mel':LANG==='zh'?'请输入邮箱':'Enter an email'); return; }
+  statusEl.textContent = LANG==='ms'?'Menghantar pautan...':LANG==='zh'?'正在发送链接...':'Sending magic link...';
+  try{
+    const res = await fetch(cfg.url+'/auth/v1/otp', {
+      method:'POST', headers:{'Content-Type':'application/json','apikey':cfg.anonKey},
+      body: JSON.stringify({ email, create_user: true, options:{ email_redirect_to: window.location.href.split('#')[0] } })
+    });
+    if(!res.ok){ const errBody=await res.text(); throw new Error(errBody||('HTTP '+res.status)); }
+    statusEl.textContent = LANG==='ms'?'Pautan dihantar — semak e-mel anda':LANG==='zh'?'链接已发送 — 请查看邮箱':'Magic link sent — check your email';
+  }catch(err){
+    statusEl.textContent = (LANG==='ms'?'Ralat: ':LANG==='zh'?'错误：':'Error: ')+err.message;
+  }
+});
+document.getElementById('btn-sb-signout').addEventListener('click', ()=>{
+  clearSbSession(); updateSbStatusUI();
+  showToast(LANG==='ms'?'Log keluar':LANG==='zh'?'已登出':'Signed out');
+});
+function checkSupabaseAuthRedirect(){
+  if(window.location.hash && window.location.hash.includes('access_token')){
+    const params=new URLSearchParams(window.location.hash.slice(1));
+    const access_token=params.get('access_token');
+    const refresh_token=params.get('refresh_token');
+    if(access_token){
+      const claims=parseJwt(access_token);
+      saveSbSession({ access_token, refresh_token, user_id: claims?claims.sub:null, email: claims?claims.email:null });
+      history.replaceState(null, '', window.location.pathname+window.location.search);
+    }
+  }
+}
+async function sbPushState(){
+  const cfg=loadSbConfig(); const session=loadSbSession();
+  const statusEl=document.getElementById('sb-sync-status');
+  if(!cfg.url || !cfg.anonKey || !session || !session.access_token){ showToast(LANG==='ms'?'Sambung dan log masuk dahulu':LANG==='zh'?'请先连接并登录':'Connect and sign in first'); return; }
+  statusEl.textContent = LANG==='ms'?'Memuat naik...':LANG==='zh'?'上传中...':'Pushing...';
+  try{
+    const res = await fetch(cfg.url+'/rest/v1/fos_state', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+session.access_token,'Prefer':'resolution=merge-duplicates'},
+      body: JSON.stringify([{ user_id: session.user_id, data: STATE, updated_at: new Date().toISOString() }])
+    });
+    if(!res.ok){ const errBody=await res.text(); throw new Error(errBody||('HTTP '+res.status)); }
+    statusEl.textContent = LANG==='ms'?'Berjaya dimuat naik ke awan':LANG==='zh'?'已成功上传到云端':'Successfully pushed to cloud';
+    showToast(LANG==='ms'?'Disegerakkan':LANG==='zh'?'已同步':'Synced');
+  }catch(err){ statusEl.textContent = (LANG==='ms'?'Ralat: ':LANG==='zh'?'错误：':'Error: ')+err.message; }
+}
+async function sbPullState(){
+  const cfg=loadSbConfig(); const session=loadSbSession();
+  const statusEl=document.getElementById('sb-sync-status');
+  if(!cfg.url || !cfg.anonKey || !session || !session.access_token){ showToast(LANG==='ms'?'Sambung dan log masuk dahulu':LANG==='zh'?'请先连接并登录':'Connect and sign in first'); return; }
+  statusEl.textContent = LANG==='ms'?'Memuat turun...':LANG==='zh'?'下载中...':'Pulling...';
+  try{
+    const res = await fetch(cfg.url+'/rest/v1/fos_state?user_id=eq.'+session.user_id+'&select=data,updated_at', {
+      headers:{'apikey':cfg.anonKey,'Authorization':'Bearer '+session.access_token}
+    });
+    if(!res.ok){ const errBody=await res.text(); throw new Error(errBody||('HTTP '+res.status)); }
+    const rows = await res.json();
+    if(!rows.length){ statusEl.textContent = LANG==='ms'?'Tiada data awan dijumpai':LANG==='zh'?'未找到云端数据':'No cloud data found yet'; return; }
+    STATE = Object.assign(defaultState(), rows[0].data);
+    saveState();
+    statusEl.textContent = LANG==='ms'?'Berjaya dimuat turun dari awan':LANG==='zh'?'已成功从云端下载':'Successfully pulled from cloud';
+    showToast(LANG==='ms'?'Disegerakkan':LANG==='zh'?'已同步':'Synced');
+    boot();
+  }catch(err){ statusEl.textContent = (LANG==='ms'?'Ralat: ':LANG==='zh'?'错误：':'Error: ')+err.message; }
+}
+document.getElementById('btn-sb-push').addEventListener('click', sbPushState);
+document.getElementById('btn-sb-pull').addEventListener('click', sbPullState);
+checkSupabaseAuthRedirect();
+
+/* ===================== UTIL ===================== */
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+/* ===================== ONBOARDING ===================== */
+document.getElementById('onb-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  LANG = document.getElementById('onb-lang').value;
+  STATE.profile = {
+    name: document.getElementById('onb-name').value,
+    segment: document.getElementById('onb-segment').value,
+    age: Number(document.getElementById('onb-age').value),
+    retirementAge: Number(document.getElementById('onb-retage').value),
+    freedomGoal: Number(document.getElementById('onb-goal').value),
+    investmentReturn: Number(document.getElementById('onb-return').value),
+    monthlyExpenses: Number(document.getElementById('onb-expenses').value),
+    monthlySavings: Number(document.getElementById('onb-savings').value),
+    lang: LANG
+  };
+  const cash=Number(document.getElementById('onb-cash').value||0);
+  const epf=Number(document.getElementById('onb-epf').value||0);
+  const invest=Number(document.getElementById('onb-invest').value||0);
+  const property=Number(document.getElementById('onb-property').value||0);
+  const other=Number(document.getElementById('onb-other').value||0);
+  const debt=Number(document.getElementById('onb-debt').value||0);
+  STATE.assets=[];
+  if(cash>0) STATE.assets.push({id:uid(), category:'cash', name:'Cash, Savings & FD', amount:cash});
+  if(epf>0) STATE.assets.push({id:uid(), category:'epf', name:'EPF / KWSP', amount:epf});
+  if(invest>0) STATE.assets.push({id:uid(), category:'stocks', name:'Stocks / Unit Trust / Bonds', amount:invest});
+  if(property>0) STATE.assets.push({id:uid(), category:'property', name:'Property', amount:property});
+  if(other>0) STATE.assets.push({id:uid(), category:'other', name:'Other Assets', amount:other});
+  STATE.debts=[];
+  if(debt>0) STATE.debts.push({id:uid(), category:'other', name:'Total Debts', amount:debt});
+  const nw=totalAssets()-totalDebts();
+  STATE.netWorthHistory.push({date:new Date().toISOString().slice(0,10), netWorth:nw});
+  saveState();
+  boot();
+});
+
+/* ===================== LANGUAGE SWITCH ===================== */
+document.getElementById('lang-switch').addEventListener('change', function(){
+  LANG=this.value;
+  if(STATE.profile){ STATE.profile.lang=LANG; saveState(); }
+  applyI18n();
+  document.getElementById('living-rows').dataset.built='0';
+  const activeNav=document.querySelector('.navtab.active');
+  showView(activeNav ? activeNav.dataset.nav : 'dashboard');
+});
+
+/* ===================== BOOT ===================== */
+function boot(){
+  if(!STATE.profile){ document.getElementById('onboarding').style.display='flex'; document.getElementById('app').style.display='none'; return; }
+  LANG = STATE.profile.lang || 'en';
+  document.getElementById('lang-switch').value=LANG;
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('app').style.display='block';
+  applyI18n();
+  showView('dashboard');
+}
+boot();
+
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){ /* offline shell unavailable, app still works */ });
+  });
+}
+</script>
+</body>
+</html>
